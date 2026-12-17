@@ -1,0 +1,42 @@
+# Checks every pull request to main. For now only that the version is the same in all the places
+# that hold it; builds, tests, footprint and lint are added as the code they check is written
+# (the pattern is in the MinShell repository: unit tests on Linux, AVR and ESP32 builds, the
+# footprint size check, arduino-lint). Builds and tests only; nothing is published.
+#
+# A pushed version tag (v0.1.0) runs it once more and checks that the tag is "v" + the version
+# (tools/check_version.py).
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# a new push to the same branch or pull request stops the run before it
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # library.properties, library.json, ModbusVersion.h and CHANGELOG.md agree
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Version in all places
+        run: python tools/check_version.py
+      - name: Tag is "v" + version, and the version is released
+        if: github.ref_type == 'tag'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: python tools/check_version.py --tag "$TAG"

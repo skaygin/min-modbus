@@ -1,0 +1,13 @@
+# Changelog
+
+Versions follow [semantic versioning](https://semver.org/). While the version is below 1.0.0,
+a new minor version may change the interface; what a version number promises is in
+[docs/VERSIONS.md](https://github.com/skaygin/min-modbus/blob/main/docs/VERSIONS.md).
+
+## 0.1.0 (unreleased)
+
+Nothing is released yet. The manifests say 0.0.0 until the first release.
+
+- The repository is set up after the layout of MinShell: documents, package manifests, issue
+  forms, a version check and a build configuration. The 2016 code is kept in `legacy/` and is
+  replaced as the new library is written.

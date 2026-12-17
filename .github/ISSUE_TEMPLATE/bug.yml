@@ -1,0 +1,53 @@
+name: Bug report
+description: Something does not work as documented, or a board does not work.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. A small sketch that shows the problem helps most.
+        Code changes are made by the maintainer (see [CONTRIBUTING.md](https://github.com/skaygin/min-modbus/blob/main/CONTRIBUTING.md)), so please describe the problem here rather than opening a pull request.
+  - type: input
+    id: board
+    attributes:
+      label: Board and core version
+      description: For example "Uno, Arduino AVR Boards 1.8.6" or "ESP32-S3, Arduino-ESP32 3.1.0".
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: MinModbus version
+      description: From the Library Manager, from platformio.ini, or the text of MINMODBUS_VERSION.
+    validations:
+      required: true
+  - type: textarea
+    id: sketch
+    attributes:
+      label: The smallest sketch that shows the problem
+      render: cpp
+    validations:
+      required: true
+  - type: dropdown
+    id: transport
+    attributes:
+      label: Transport
+      options:
+        - RTU
+        - ASCII
+        - TCP
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: exchange
+    attributes:
+      label: The master, the request and answer frames, and what you expected
+      description: The master you use (for example mbpoll, pymodbus, a PLC) and the frames in hex, if you can capture them.
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Serial settings, RS-485 adapter, build output, other libraries in the sketch, what you have already tried.

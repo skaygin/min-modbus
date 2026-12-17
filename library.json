@@ -1,0 +1,41 @@
+{
+  "name": "MinModbus",
+  "version": "0.0.0",
+  "keywords": "modbus,rtu,ascii,slave,server,serial,arduino",
+  "description": "A small-footprint Modbus device (server) library for Arduino boards. Work in progress: being rewritten from 2016 code. Not usable yet.",
+  "authors": [
+    {
+      "name": "Serkan KAYGIN",
+      "url": "https://github.com/skaygin"
+    }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/skaygin/min-modbus.git"
+  },
+  "license": "MIT",
+  "frameworks": "arduino",
+  "platforms": [
+    "atmelavr",
+    "espressif32"
+  ],
+  "headers": [
+    "MinModbus.h"
+  ],
+  "export": {
+    "exclude": [
+      "legacy",
+      "test",
+      "tools",
+      "extras",
+      ".work",
+      ".github",
+      ".claude",
+      "docs",
+      "platformio.ini",
+      "CLAUDE.md",
+      ".gitattributes",
+      ".gitignore"
+    ]
+  }
+}

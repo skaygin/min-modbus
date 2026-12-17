@@ -1,0 +1,59 @@
+# MinModbus
+
+A small-footprint Modbus device (server) library for Arduino boards. Firmware describes its registers once, in a table in flash; the library reads requests from one or more `Stream` endpoints and answers them.
+
+Originally a 2016 slave for AVR (RTU and ASCII). The project is being revived after a long pause, and is being rewritten as a library in the manner of its sibling, MinShell (`../min-shell`). Layout, build commands and conventions will be added here as each is settled and verified.
+
+## What the library is for
+
+- **A register map as data.** One table in flash maps address ranges to ROM constants, RAM variables, EEPROM or a function, instead of a chain of `if`s in the sketch.
+- **Small footprint on AVR**, with no heap. RTU and ASCII over any `Stream`; TCP as a different frame header on a `Client`.
+- **Several endpoints** serving the same map.
+
+None of this is built yet. The reasoning and the open questions are in `.work/00-HANDOFF.md` (not in git).
+
+## Design priority: small footprint
+
+Small flash and RAM use is the defining property of this library and comes before convenience, generality and elegance. The same rules as MinShell apply:
+
+- No heap use at runtime, no `String`, no STL, no exceptions or RTTI.
+- Fixed-size static buffers, sized by `MODBUS_*` build flags.
+- Tables and texts stay in flash (`PROGMEM`, `F()`).
+- Platform differences are resolved at compile time. Supporting a new platform must cost nothing on AVR.
+- Do not add a feature, abstraction, virtual call or dependency without stating its flash and RAM cost on an AVR build. Optional features must be removable by not including or not registering them.
+- If something looks awkward, assume it may be a size trade-off and ask before "cleaning it up".
+
+## How we work
+
+The owner is in charge; Claude assists.
+
+- **Plan first.** For anything beyond a small fix, write a short plan and wait for approval before changing code.
+- **Decisions belong to the owner.** API, naming, layout, platform scope and trade-offs are proposed, not chosen. Once made, they are recorded in `docs/DECISIONS.md` so later sessions do not reopen them.
+- **Small, reviewable changes.** One topic per branch, small enough to read as a whole. The owner reviews, pushes and merges.
+- **Hardware is the final test.** Desktop tests passing is not proof for code that touches pins, memory, storage or frame timing; such a change is done when the owner has run it on a board.
+- **The owner releases.** Version numbers, tags and publishing are the owner's steps.
+- **Say what was verified.** Separate what was checked from what was assumed, and say when something was not run. Protocol facts come from the Modbus specifications, not from memory.
+
+## Rules
+
+1. **Never push to a remote** unless the owner asks for that push in the current session. Local commits, branches and tags are fine. (`.claude/settings.json` also denies `git push`.)
+2. **No co-author trailer** in commit messages, and no other AI attribution lines.
+3. **Commit identity** is the owner's GitHub noreply address, already set in the repository. Never write another email address into a commit, a file or a manifest.
+4. **Stay inside this repository.** Do not create, change or delete anything outside it. Use `.work/` (git-ignored) for notes, downloads and scratch files. Editing `.gitignore` is allowed.
+5. **Use subagents and skills** for reading, summarising and routine work, on Opus, Sonnet or Haiku. Reserve the most capable model for critical or architectural decisions.
+6. **Ask before hard-to-reverse or outward-facing steps**: restructuring the repo, renaming the library, rewriting history, anything that touches a registry or the GitHub repository settings.
+7. **Nothing from the product the 2016 code was written for** goes into this repository: no names, details or source. Examples are generic.
+
+## Current state
+
+If `.work/00-HANDOFF.md` exists, read it first. It holds the assessment of the project, the decisions made so far, the open ones, and the planned order of work.
+
+## Where things are today
+
+- `legacy/`: the 2016 slave (`Modbus.h`, `Modbus.cpp`) and its example, as they were in the first four commits of the history. It is reference material and is removed once the new code has replaced it. It is not part of the package.
+- `src/`: `MinModbus.h` (a placeholder that includes the version macros) and `src/modbus/ModbusVersion.h`. Nothing else yet.
+- Package manifests: `library.json` and `library.properties`, version 0.0.0 (nothing released). The version is in four places (both manifests, `src/modbus/ModbusVersion.h`, the newest dated `CHANGELOG.md` heading); `python tools/check_version.py` checks them.
+- `platformio.ini`: copied from MinShell and renamed; has not been run, because there are no tests yet. `test/README.md` says what is planned.
+- CI: `.github/workflows/ci.yml` checks the version only. Issue forms: `.github/ISSUE_TEMPLATE/`.
+- Documents: `README.md`, `docs/DECISIONS.md`, `docs/VERSIONS.md`, `CHANGELOG.md`, `CONTRIBUTING.md`.
+- Not yet present, to be added when there is something for them: `docs/GUIDE.md`, `docs/RELEASING.md`, `Doxyfile` and the docs workflow, the ESP32 workflow, `keywords.txt`, `examples/`, `extras/`, the desktop test shim and the footprint sketches.
