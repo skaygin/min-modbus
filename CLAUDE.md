@@ -56,4 +56,5 @@ If `.work/00-HANDOFF.md` exists, read it first. It holds the assessment of the p
 - `platformio.ini`: copied from MinShell and renamed; has not been run, because there are no tests yet. `test/README.md` says what is planned.
 - CI: `.github/workflows/ci.yml` checks the version only. Issue forms: `.github/ISSUE_TEMPLATE/`.
 - Documents: `README.md`, `docs/DECISIONS.md`, `docs/VERSIONS.md`, `CHANGELOG.md`, `CONTRIBUTING.md`.
+- `docs/reference/`: the Modbus reference distilled from the standards (Application Protocol V1.1b3, Serial Line V1.02, TCP guide V1.0b, TCP Security, PI-MBUS-300 and secondary sources). Start at `00-MODBUS-REFERENCE.md`; its last section lists the decisions it raises. The standards themselves are not in git.
 - Not yet present, to be added when there is something for them: `docs/GUIDE.md`, `docs/RELEASING.md`, `Doxyfile` and the docs workflow, the ESP32 workflow, `keywords.txt`, `examples/`, `extras/`, the desktop test shim and the footprint sketches.
