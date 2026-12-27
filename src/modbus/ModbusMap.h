@@ -88,8 +88,18 @@ uint8_t modbusRamBytes(const void *argument, uint8_t index, uint16_t *value, boo
 /** Bits packed in bytes in RAM, eight for each byte, the lowest bit first. */
 uint8_t modbusRamBits(const void *argument, uint8_t index, uint16_t *value, bool write);
 
-// EEPROM entries are for AVR so far; how a write is committed on ESP32 is not decided.
-#if defined(__AVR__) || defined(MINMODBUS_NATIVE)
+// EEPROM entries, on AVR and on ESP32.
+//
+// On ESP32 the EEPROM is a copy in RAM of a block in flash, and the sketch owns both ends of
+// it: EEPROM.begin(size) in setup(), without which every item reads 0 and a write is lost, and
+// EEPROM.commit() after a request, without which a write is lost at the next reset:
+//
+//     if (modbus.poll())
+//         EEPROM.commit();
+//
+// commit() writes the block only if a byte has changed. The library never calls it, so the
+// client has its answer before the flash is written and does not learn of a commit that fails.
+#if defined(__AVR__) || defined(MINMODBUS_NATIVE) || defined(ARDUINO_ARCH_ESP32)
 /** 16-bit values in EEPROM, low byte first. A write changes only the bytes that differ. */
 uint8_t modbusEepromWords(const void *argument, uint8_t index, uint16_t *value, bool write);
 /** Bytes in EEPROM, one for each register. A value above 255 is refused with exception 03; a byte is written only if it differs. */
@@ -125,7 +135,7 @@ uint8_t modbusEepromBytes(const void *argument, uint8_t index, uint16_t *value, 
 /** `count` bits from the uint8_t array `array`, eight in a byte. For coils and discrete inputs. */
 #define MODBUS_RAM_BITS(start, array, count) \
     ModbusEntry((start), (count), 0, modbusRamBits, static_cast<const void *>(array))
-/** `count` registers of two EEPROM bytes each, from EEPROM address `offset`. */
+/** `count` registers of two EEPROM bytes each, from EEPROM address `offset`. On ESP32 the sketch commits, see above. */
 #define MODBUS_EEPROM_WORDS(start, offset, count) \
     ModbusEntry((start), (count), 0, modbusEepromWords, static_cast<uintptr_t>(offset))
 /** `count` registers of one EEPROM byte each, from EEPROM address `offset`. Values as for MODBUS_RAM_BYTES. */

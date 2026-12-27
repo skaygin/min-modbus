@@ -11,12 +11,33 @@
 #include <Arduino.h>
 #include <unity.h>
 #include <MinModbus.h>
+#define MAP_EEPROM_BASE 16
+
+// The EEPROM as the test sees it, beside the handlers: a byte read and a byte written.
 #if defined(__AVR__) || defined(MINMODBUS_NATIVE)
 #include <avr/eeprom.h>
 #define MAP_TESTS_EEPROM 1
+static uint8_t mapEepromByte(uint8_t i)
+{
+    return eeprom_read_byte((const uint8_t *)(uintptr_t)(MAP_EEPROM_BASE + i));
+}
+static void mapEepromPut(uint8_t i, uint8_t value)
+{
+    eeprom_update_byte((uint8_t *)(uintptr_t)(MAP_EEPROM_BASE + i), value);
+}
+#elif defined(ARDUINO_ARCH_ESP32)
+#include <EEPROM.h>
+#define MAP_TESTS_EEPROM 1
+#define MAP_EEPROM_SIZE 64
+static uint8_t mapEepromByte(uint8_t i)
+{
+    return EEPROM.read(MAP_EEPROM_BASE + i);
+}
+static void mapEepromPut(uint8_t i, uint8_t value)
+{
+    EEPROM.write(MAP_EEPROM_BASE + i, value);
+}
 #endif
-
-#define MAP_EEPROM_BASE 16
 
 static uint16_t mapWords[4];
 static uint32_t mapCounter;
@@ -227,26 +248,29 @@ void test_map_rom_words(void)
 #ifdef MAP_TESTS_EEPROM
 void test_map_eeprom(void)
 {
+#ifdef ARDUINO_ARCH_ESP32
+    TEST_ASSERT_TRUE(EEPROM.begin(MAP_EEPROM_SIZE));
+#endif
     uint8_t saved[8];
     for (uint8_t i = 0; i < 8; i++)
-        saved[i] = eeprom_read_byte((const uint8_t *)(uintptr_t)(MAP_EEPROM_BASE + i));
+        saved[i] = mapEepromByte(i);
 
     uint16_t v = 0xFFFF;
     // bytes: one register for each byte
     TEST_ASSERT_EQUAL_UINT8(MODBUS_OK, mapWrite(0x0900, 0x00A1));
     TEST_ASSERT_EQUAL_UINT8(MODBUS_OK, mapWrite(0x0903, 0x00A4));
     TEST_ASSERT_EQUAL_UINT8(MODBUS_ILLEGAL_DATA_VALUE, mapWrite(0x0903, 0x01A5)); // does not fit in a byte
-    TEST_ASSERT_EQUAL_HEX8(0xA1, eeprom_read_byte((const uint8_t *)(uintptr_t)(MAP_EEPROM_BASE)));
-    TEST_ASSERT_EQUAL_HEX8(0xA4, eeprom_read_byte((const uint8_t *)(uintptr_t)(MAP_EEPROM_BASE + 3)));
+    TEST_ASSERT_EQUAL_HEX8(0xA1, mapEepromByte(0));
+    TEST_ASSERT_EQUAL_HEX8(0xA4, mapEepromByte(3));
     TEST_ASSERT_EQUAL_UINT8(MODBUS_OK, mapRead(0x0903, &v));
     TEST_ASSERT_EQUAL_HEX16(0x00A4, v);
     // words: two bytes for each register, low byte first
     TEST_ASSERT_EQUAL_UINT8(MODBUS_OK, mapWrite(0x9000, 0x1122));
     TEST_ASSERT_EQUAL_UINT8(MODBUS_OK, mapWrite(0x9001, 0x3344));
-    TEST_ASSERT_EQUAL_HEX8(0x22, eeprom_read_byte((const uint8_t *)(uintptr_t)(MAP_EEPROM_BASE + 4)));
-    TEST_ASSERT_EQUAL_HEX8(0x11, eeprom_read_byte((const uint8_t *)(uintptr_t)(MAP_EEPROM_BASE + 5)));
-    TEST_ASSERT_EQUAL_HEX8(0x44, eeprom_read_byte((const uint8_t *)(uintptr_t)(MAP_EEPROM_BASE + 6)));
-    TEST_ASSERT_EQUAL_HEX8(0x33, eeprom_read_byte((const uint8_t *)(uintptr_t)(MAP_EEPROM_BASE + 7)));
+    TEST_ASSERT_EQUAL_HEX8(0x22, mapEepromByte(4));
+    TEST_ASSERT_EQUAL_HEX8(0x11, mapEepromByte(5));
+    TEST_ASSERT_EQUAL_HEX8(0x44, mapEepromByte(6));
+    TEST_ASSERT_EQUAL_HEX8(0x33, mapEepromByte(7));
     TEST_ASSERT_EQUAL_UINT8(MODBUS_OK, mapRead(0x9001, &v));
     TEST_ASSERT_EQUAL_HEX16(0x3344, v);
 #ifdef MINMODBUS_NATIVE
@@ -258,9 +282,21 @@ void test_map_eeprom(void)
     TEST_ASSERT_EQUAL_UINT8(MODBUS_OK, mapWrite(0x9001, 0x3345)); // one byte differs
     TEST_ASSERT_EQUAL_UINT32(writes + 1, nativeEepromWrites);
 #endif
+#ifdef ARDUINO_ARCH_ESP32
+    // the sketch commits: after that the values are in flash, and a new copy is read from it
+    TEST_ASSERT_TRUE(EEPROM.commit());
+    EEPROM.end();
+    TEST_ASSERT_TRUE(EEPROM.begin(MAP_EEPROM_SIZE));
+    TEST_ASSERT_EQUAL_HEX8(0xA1, mapEepromByte(0));
+    TEST_ASSERT_EQUAL_UINT8(MODBUS_OK, mapRead(0x9000, &v));
+    TEST_ASSERT_EQUAL_HEX16(0x1122, v);
+#endif
 
     for (uint8_t i = 0; i < 8; i++)
-        eeprom_update_byte((uint8_t *)(uintptr_t)(MAP_EEPROM_BASE + i), saved[i]);
+        mapEepromPut(i, saved[i]);
+#ifdef ARDUINO_ARCH_ESP32
+    TEST_ASSERT_TRUE(EEPROM.commit());
+#endif
 }
 #endif
 
