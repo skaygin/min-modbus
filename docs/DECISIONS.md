@@ -210,3 +210,57 @@ that `main` has one commit for each topic. From the day the repository is public
 goes this way, the maintainer's own included. Versions, the changelog and releases follow
 [VERSIONS.md](VERSIONS.md) and [RELEASING.md](RELEASING.md), which are MinShell's adapted. Where
 the two repositories still differ in process, the difference is removed and not kept.
+
+## A table entry names a handler
+
+Each table is a list of entries in flash. An entry is 8 bytes: the start address, the number of
+items (one byte, so at most 255; a larger block takes two entries), a flags byte, a handler
+function and an argument for it. The library offers handlers for constants in flash, words and
+bytes in RAM, bits packed in RAM, and words and bytes in EEPROM. A sketch names the ones it uses,
+and only those are linked. A function entry is a handler written in the sketch: it receives its
+argument, the index of the item inside the entry, the value and whether this is a write, and
+returns 0 or an exception code. The same way a sketch can add storage the library does not know.
+The map takes no RAM.
+
+The other layout that was measured gives each entry a kind code and one routine that switches on
+the kind. Its entry is 6 bytes, but every kind is then linked whether it is used or not: a
+holding table with one RAM entry was 418 bytes larger on an Uno, and the same size only after
+six build flags.
+
+## An address is looked up by itself
+
+One small routine finds the entry for a single address and serves the write check, reading and
+writing. A request may therefore run across entries, and nothing in the map has to be sorted.
+The write check of an earlier decision is the same loop run once more before the write, in a
+mode that reads only the flags byte and calls no handler; it cost 44 bytes on an Uno for a
+device with a holding table.
+
+This is the small way and not the fast one: the table is searched for every item, and twice for
+a write. A walker that finds the entry once for a run of addresses was measured too. It is
+faster and about 100 bytes larger, and it is kept as a build option for applications where the
+time matters. It costs nothing when it is not chosen.
+
+## Request code in four parts
+
+Reading bits, writing bits, reading words and writing words are four functions. The tables a
+sketch defines name the ones they need, so a device without coils does not carry the bit
+functions and a read-only device does not carry the write functions. One shared function for
+all of them was measured: it makes a device with all four tables about 300 bytes smaller and
+every smaller device about 350 bytes larger, and it was not taken, because a sketch should not
+pay for function codes it does not use.
+
+## 32-bit values: the entry chooses the word order
+
+A 32-bit variable or a float is two registers. A handler for RAM words in swapped order serves it
+high word first; the plain RAM handler gives the order of the processor, which on AVR is low
+word first. The sketch chooses for each entry by naming the handler, and the one it does not
+name costs nothing. The library does not stop a client from writing only one of the two halves.
+
+## What the table design rests on
+
+The decisions above come from measuring code that was written for the purpose, on an Uno with
+the pinned compiler: three layouts and two leaner forms, each with the same device. The code was
+built and its sizes read; it was not run on a board. The sizes will differ in the library, which
+has endpoints, several transports and more checks, so the numbers here say which design is
+smaller and not what the library will weigh. How EEPROM writes are committed on ESP32 is decided
+when the ESP32 build starts.

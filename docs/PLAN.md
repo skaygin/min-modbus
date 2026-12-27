@@ -1,0 +1,69 @@
+# Plan
+
+The order of work from the decisions to the first release. The decisions themselves, with their
+reasons, are in [DECISIONS.md](DECISIONS.md); this page says what is done next and what each step
+waits for. It is updated when a step is finished or the order changes.
+
+## Where the project is
+
+- Decided and written down: scope, platforms, transports, function codes, the table design, the
+  test client, the change and release process.
+- Not written: the library. `src/` holds a placeholder header and the version macros.
+- Not run: anything. The table design was chosen by building measuring code for an Uno and
+  reading its sizes; that code has not answered a request and is not the start of the library.
+
+## Steps
+
+### 1. Comparison builds
+
+The reference device of the table measurements, built for an Uno with three existing libraries:
+CMB27/ModbusRTUSlave, yaacov/ArduinoModbusSlave and nanoMODBUS. The aim is to know where the
+design stands in flash and RAM before library code is written, and to have the numbers the
+README will later show. Measuring code only; it does not go into the package.
+
+### 2. A way to run code
+
+- The desktop test shim: a small stand-in for the Arduino core, as MinShell has, so that
+  everything that needs no hardware is tested on a desktop and in CI.
+- The pymodbus tests: the desktop build answers requests from pymodbus at a fixed version, over
+  a TCP socket carrying ASCII frames at first. Damaged frames are written by the tests
+  themselves.
+
+Waits for: a C++ compiler on the development machine, or the choice to run desktop tests in CI
+only.
+
+### 3. The library, ASCII first
+
+In small branches, each with its unit tests:
+
+1. The map: entries, the handlers for flash, RAM and EEPROM, the lookup of one address.
+2. The request code: reading and writing bits and words, the exception codes, the write check.
+3. The ASCII endpoint: frame reading, LRC, the address, broadcast.
+4. Function 43/14, Read Device Identification, as an optional part.
+
+With them, as each becomes possible: the footprint sketches and their baseline, the AVR and
+ESP32 build jobs in CI, the first example.
+
+### 4. Boards
+
+1. ASCII on an Uno or Mega, driven by pymodbus over the serial port.
+2. The RTU endpoint. Its frame end is a silence on the line, which a polled `Stream` sees only as
+   well as the loop allows, so it is written with a board on the desk. RS-485 direction control
+   belongs here.
+3. ESP32: the same tests, and how EEPROM writes are committed.
+4. The TCP endpoint, on a `Client`.
+5. The faster table walker as a build option.
+
+Each of these is finished when it has run on hardware, not when the desktop tests pass.
+
+### 5. Towards the first release
+
+1. Examples, `keywords.txt`, the guide and the API pages.
+2. `legacy/` is removed; the lint job goes into CI.
+3. The repository is made public. From then on every change goes by pull request.
+4. The release, by [RELEASING.md](RELEASING.md). It has all three transports.
+
+## Not planned for the first release
+
+Function codes 22 and 23, the serial diagnostics (07, 08, 11, 12, 17), a client, a gateway and
+TLS. The reasons are in [DECISIONS.md](DECISIONS.md).
