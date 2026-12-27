@@ -21,8 +21,7 @@ const ModbusMap deviceMap PROGMEM = {
     MODBUS_HOLDING_REGISTERS(holdingRegisters),
 };
 
-uint8_t frame[MODBUS_FRAME_SIZE];
-ModbusAscii modbus(Serial, deviceMap, 1, frame);
+#include "../endpoint.h"
 
-void setup() { Serial.begin(9600, SERIAL_7E1); }
+void setup() { Serial.begin(9600, SERIAL_FORMAT); }
 void loop() { modbus.poll(); }
