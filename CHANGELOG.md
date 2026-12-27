@@ -11,3 +11,6 @@ Nothing is released yet. The manifests say 0.0.0 until the first release.
 - The repository is set up after the layout of MinShell: documents, package manifests, issue
   forms, a version check and a build configuration. The 2016 code is kept in `legacy/` and is
   replaced as the new library is written.
+- The register map: tables of entries in flash (`MODBUS_RAM_WORDS`, `MODBUS_ROM_WORDS`,
+  `MODBUS_EEPROM_WORDS`, `MODBUS_FUNCTION` and others) with a handler behind each entry. Nothing
+  answers a request yet.

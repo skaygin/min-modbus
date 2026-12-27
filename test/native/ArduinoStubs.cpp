@@ -6,6 +6,8 @@
 #include "Arduino.h"
 #include "EEPROM.h"
 
+uint8_t nativeEeprom[E2END + 1];
+unsigned long nativeEepromWrites = 0;
 EEPROMClass EEPROM;
 NativeSerial Serial;
 

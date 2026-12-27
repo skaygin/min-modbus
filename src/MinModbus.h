@@ -5,12 +5,14 @@
 
 /**
  * @file MinModbus.h
- * @brief Public header of MinModbus. Placeholder: the library is being written.
+ * @brief Public header of MinModbus. The library is being written.
  *
- * The first version of the interface is not designed yet. The 2016 code it grows from is kept
- * in legacy/ until it is replaced.
+ * So far it has the register map (modbus/ModbusMap.h); nothing answers a request yet. The
+ * 2016 code it grows from is kept in legacy/ until it is replaced.
  */
 
 #include "modbus/ModbusVersion.h"
+#include "modbus/ModbusCommon.h"
+#include "modbus/ModbusMap.h"
 
 #endif //MINMODBUS_H

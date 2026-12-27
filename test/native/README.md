@@ -7,7 +7,7 @@ the library: the PlatformIO package leaves out `test/`, and no file under `src/`
 anything from here.
 
 The folder is MinShell's, copied on 2026-12-27 with the names changed. A stand-in that is missing
-(for example `avr/eeprom.h`) is added with the code that first needs it.
+is added with the code that first needs it.
 
 ## Files copied from the Arduino core (LGPL-2.1-or-later)
 
@@ -31,3 +31,8 @@ say so in their header.
 
 `Arduino.h`, `ArduinoStubs.cpp`, `EEPROM.h`, `WString.h`, `avr/pgmspace.h`: constants, pin and
 EEPROM stand-ins, and `F()` / `PROGMEM` for a computer where flash and RAM are the same memory.
+
+## Files written for MinModbus (MIT)
+
+`avr/eeprom.h`: the avr-libc EEPROM functions the library uses, on an array in RAM that the
+`EEPROM` object of `EEPROM.h` shares.

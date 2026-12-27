@@ -264,3 +264,23 @@ built and its sizes read; it was not run on a board. The sizes will differ in th
 has endpoints, several transports and more checks, so the numbers here say which design is
 smaller and not what the library will weigh. How EEPROM writes are committed on ESP32 is decided
 when the ESP32 build starts.
+
+## The map in a sketch: names, read-only entries, EEPROM
+
+Decided with the first library code (2026-12-27):
+
+- The names are written out: `ModbusEntry`, `ModbusHandler`, and the entry macros
+  `MODBUS_ROM_WORDS`, `MODBUS_RAM_WORDS`, `MODBUS_RAM_WORDS_SWAPPED`, `MODBUS_RAM_BYTES`,
+  `MODBUS_RAM_BITS`, `MODBUS_EEPROM_WORDS`, `MODBUS_EEPROM_BYTES` and `MODBUS_FUNCTION`. The
+  measuring code had `Mb` and `MB_`, which is shorter and says less in a sketch.
+- An entry is made read-only by wrapping it, `MODBUS_READONLY(MODBUS_RAM_WORDS(...))`, and not
+  by a second set of macros. It costs nothing: the entry is still a constant in flash.
+- A handler is `uint8_t handler(const void *argument, uint8_t index, uint16_t *value, bool
+  write)` and returns 0 or an exception code, as in the measuring code.
+- On AVR the EEPROM handlers call avr-libc (`eeprom_read_*`, `eeprom_update_*`), which is what
+  was measured; a write changes only the bytes that differ. There are no EEPROM entries on
+  ESP32 until its commit is decided.
+
+Not decided, and carried over from the measuring code as it was: a write to a read-only item is
+answered with exception 02, and a value above 255 written to a byte entry is stored cut to its
+low byte and not refused.

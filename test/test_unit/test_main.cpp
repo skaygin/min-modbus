@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2016-2026 Serkan KAYGIN
 //
-// Desktop unit tests: pio test -e native. There is no library code yet, so these tests show
-// only that the desktop build works: the public header compiles on the Arduino stand-in of
-// test/native, and a Stream made for tests carries bytes both ways.
+// Desktop unit tests: pio test -e native. The register map (../MapTests.h, also run on a
+// board), and that the desktop build itself works: the version macros, and a Stream made for
+// tests that carries bytes both ways.
 #include <Arduino.h>
 #include <unity.h>
 #include <stdio.h>
 #include <MinModbus.h>
 #include "../TesterStream.h"
+#include "../MapTests.h"
 
 TesterStream tester;
 
@@ -48,6 +49,7 @@ int main()
     UNITY_BEGIN();
     RUN_TEST(test_version_macros);
     RUN_TEST(test_tester_stream);
+    run_map_tests();
     UNITY_END();
 
     return 0;

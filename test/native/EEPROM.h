@@ -1,22 +1,20 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2022-2026 Serkan KAYGIN
 //
-// EEPROM for the native tests: 1 KiB in RAM, all zero at start, the size of an
-// Uno's EEPROM.
+// The EEPROM object for the native tests. Its memory is the array of avr/eeprom.h: 1 KiB in
+// RAM, all zero at start, the size of an Uno's EEPROM.
 #ifndef MINMODBUS_NATIVE_EEPROM_H
 #define MINMODBUS_NATIVE_EEPROM_H
 
 #include <stdint.h>
+#include "avr/eeprom.h"
 
 class EEPROMClass
 {
 public:
-    uint8_t read(int idx) { return data_[idx]; }
-    void write(int idx, uint8_t val) { data_[idx] = val; }
-    uint16_t length() { return sizeof(data_); }
-
-private:
-    uint8_t data_[1024] = {};
+    uint8_t read(int idx) { return nativeEeprom[idx]; }
+    void write(int idx, uint8_t val) { nativeEeprom[idx] = val; }
+    uint16_t length() { return sizeof(nativeEeprom); }
 };
 
 extern EEPROMClass EEPROM;
