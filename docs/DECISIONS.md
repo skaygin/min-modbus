@@ -200,7 +200,16 @@ which lets the desktop build be tested without a serial port. Its interface chan
 minor releases, so the tests name one exact version. It has no way to send a damaged frame, so
 the tests that need one (a wrong checksum, a frame cut short, the silence after a broadcast)
 write the bytes themselves and compare the bytes that come back. This was taken from the
-documentation and source of pymodbus 3.17.0; it has not been run yet.
+documentation and source of pymodbus 3.17.0.
+
+Done on 2026-12-27 with pymodbus 3.17.0, which needs Python 3.11 or later:
+
+- The version is fixed in `test/pymodbus/requirements.txt`. The tests are written for the
+  standard library's `unittest`, so pymodbus is the only package they need.
+- The server is a desktop program in `test/server/`, the `server` environment of
+  `platformio.ini`: the library and the desktop stand-in, with the endpoint on a TCP connection
+  (Winsock on Windows, POSIX sockets elsewhere). It listens on 127.0.0.1 only.
+- CI runs the tests on Linux. They say nothing about a serial port or a board.
 
 ## Changes reach `main` as MinShell's do
 
@@ -264,3 +273,68 @@ built and its sizes read; it was not run on a board. The sizes will differ in th
 has endpoints, several transports and more checks, so the numbers here say which design is
 smaller and not what the library will weigh. How EEPROM writes are committed on ESP32 is decided
 when the ESP32 build starts.
+
+## The map in a sketch: names, read-only entries, EEPROM
+
+Decided with the first library code (2026-12-27):
+
+- The names are written out: `ModbusEntry`, `ModbusHandler`, and the entry macros
+  `MODBUS_ROM_WORDS`, `MODBUS_RAM_WORDS`, `MODBUS_RAM_WORDS_SWAPPED`, `MODBUS_RAM_BYTES`,
+  `MODBUS_RAM_BITS`, `MODBUS_EEPROM_WORDS`, `MODBUS_EEPROM_BYTES` and `MODBUS_FUNCTION`. The
+  measuring code had `Mb` and `MB_`, which is shorter and says less in a sketch.
+- An entry is made read-only by wrapping it, `MODBUS_READONLY(MODBUS_RAM_WORDS(...))`, and not
+  by a second set of macros. It costs nothing: the entry is still a constant in flash.
+- A handler is `uint8_t handler(const void *argument, uint8_t index, uint16_t *value, bool
+  write)` and returns 0 or an exception code, as in the measuring code.
+- On AVR the EEPROM handlers call avr-libc (`eeprom_read_*`, `eeprom_update_*`), which is what
+  was measured; a write changes only the bytes that differ. There are no EEPROM entries on
+  ESP32 until its commit is decided.
+
+A write to a read-only item is answered with exception 02 (illegal data address); the
+specification names no code for it. A value above 255 written to a byte entry is refused with
+exception 03 (illegal data value) and not cut to its low byte. The handler refuses it while
+writing, as a function entry does, so the items of the request before it are written by then.
+
+## The four tables in a sketch: one `ModbusMap`
+
+Decided with the request code (2026-12-27):
+
+- A sketch names its tables in one `ModbusMap` in flash, always in the order coils, discrete
+  inputs, input registers, holding registers, with `MODBUS_COILS(entries)`,
+  `MODBUS_DISCRETE_INPUTS`, `MODBUS_INPUT_REGISTERS`, `MODBUS_HOLDING_REGISTERS`, and
+  `MODBUS_NO_TABLE` for one the device does not have. Endpoints are given the map, so several
+  can serve the same one. It is 28 bytes of flash on AVR and no RAM.
+- A table that is only read is written `MODBUS_COILS_READONLY` or
+  `MODBUS_HOLDING_REGISTERS_READONLY`. The write code is then not linked, and the writing
+  function codes are answered with exception 01, as for a table that is missing.
+- When a handler refuses while writing, its own code goes into the exception response: 03 from
+  a byte entry given a value above 255, whatever a function entry returns. The library does not
+  turn it into 04.
+
+Confirmed by the owner:
+
+- The build flag for the frame buffer is `MODBUS_FRAME_SIZE` (default 256, at least 16), counted
+  as an RTU frame, so the largest PDU is three bytes less. A read whose answer would not fit a
+  smaller buffer gets exception 03.
+- A request whose length does not fit its function code (too short, too long, a byte count that
+  disagrees with the quantity or with the length) gets exception 03. The specification gives 03
+  for a wrong byte count and says nothing about the other cases.
+
+## The ASCII endpoint
+
+Decided with the endpoint (2026-12-27):
+
+- The class is `ModbusAscii`, and the others will be `ModbusRtu` and `ModbusTcp`:
+  `ModbusAscii modbus(Serial, deviceMap, 1);` and `modbus.poll()` in `loop()`. It has no
+  virtual functions and takes `MODBUS_FRAME_SIZE` + 7 bytes of RAM on AVR.
+- `poll()` writes the whole answer before it returns. With a serial port it therefore takes as
+  long as the port needs to accept the answer: on AVR about half a second for the longest frame
+  at 9600 baud. Sending a few characters for each call was the alternative; it costs state and
+  code and was not taken.
+- A frame that does not fit a lowered buffer is dropped without an answer, like a damaged one.
+  Answering it with an exception would need the LRC checked without the frame being stored.
+- Lower-case hex digits are accepted, and answers are in upper case. The specification names
+  only `0`-`9` and `A`-`F` and does not say what a receiver does with lower case.
+- The unit address is given to the constructor and can be changed with `setAddress()`, so a
+  sketch can keep it in EEPROM. The value is not checked against the range 1 to 247.
+- The endpoint does not call `flush()` after an answer.

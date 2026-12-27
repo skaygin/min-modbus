@@ -1,0 +1,15 @@
+env,flash,ram
+mega_bare,662,9
+mega_map1,3254,463
+mega_map2,3262,479
+mega_map3,3682,493
+mega_map4,5310,503
+mega_map5,2990,455
+mega_serial,1814,184
+uno_bare,444,9
+uno_map1,2860,463
+uno_map2,2868,479
+uno_map3,3268,493
+uno_map4,4492,503
+uno_map5,2596,455
+uno_serial,1468,184
