@@ -1,12 +1,12 @@
 # MinModbus
 
-A small-footprint Modbus device (server) library for Arduino boards. Firmware describes its registers once, in a table in flash; the library reads requests from one or more `Stream` endpoints and answers them.
+A small-footprint Modbus device (server) library for Arduino boards. Firmware describes its registers once, in tables in flash; the library reads requests from one or more `Stream` endpoints and answers them.
 
 Originally a 2016 slave for AVR (RTU and ASCII). The project is being revived after a long pause, and is being rewritten as a library in the manner of its sibling, MinShell (`../min-shell`). Layout, build commands and conventions will be added here as each is settled and verified.
 
 ## What the library is for
 
-- **A register map as data.** One table in flash maps address ranges to ROM constants, RAM variables, EEPROM or a function, instead of a chain of `if`s in the sketch.
+- **A register map as data.** Tables in flash, one for each Modbus table the device has, map address ranges to ROM constants, RAM variables, EEPROM or a function, instead of a chain of `if`s in the sketch.
 - **Small footprint on AVR**, with no heap. RTU and ASCII over any `Stream`; TCP as a different frame header on a `Client`.
 - **Several endpoints** serving the same map.
 
@@ -29,7 +29,7 @@ The owner is in charge; Claude assists.
 
 - **Plan first.** For anything beyond a small fix, write a short plan and wait for approval before changing code.
 - **Decisions belong to the owner.** API, naming, layout, platform scope and trade-offs are proposed, not chosen. Once made, they are recorded in `docs/DECISIONS.md` so later sessions do not reopen them.
-- **Small, reviewable changes.** One topic per branch, small enough to read as a whole. The owner reviews, pushes and merges.
+- **Small, reviewable changes.** One topic per branch, named `type/slug` as in MinShell (`feat/`, `fix/`, `chore/`, `docs/`, `test/`), small enough to read as a whole. The owner reviews and pushes it, opens the pull request and squash-merges it; CI must be green first.
 - **Hardware is the final test.** Desktop tests passing is not proof for code that touches pins, memory, storage or frame timing; such a change is done when the owner has run it on a board.
 - **The owner releases.** Version numbers, tags and publishing are the owner's steps.
 - **Say what was verified.** Separate what was checked from what was assumed, and say when something was not run. Protocol facts come from the Modbus specifications, not from memory.
@@ -54,7 +54,7 @@ If `.work/00-HANDOFF.md` exists, read it first. It holds the assessment of the p
 - `src/`: `MinModbus.h` (a placeholder that includes the version macros) and `src/modbus/ModbusVersion.h`. Nothing else yet.
 - Package manifests: `library.json` and `library.properties`, version 0.0.0 (nothing released). The version is in four places (both manifests, `src/modbus/ModbusVersion.h`, the newest dated `CHANGELOG.md` heading); `python tools/check_version.py` checks them.
 - `platformio.ini`: copied from MinShell and renamed; has not been run, because there are no tests yet. `test/README.md` says what is planned.
-- CI: `.github/workflows/ci.yml` checks the version only. Issue forms: `.github/ISSUE_TEMPLATE/`.
-- Documents: `README.md`, `docs/DECISIONS.md`, `docs/VERSIONS.md`, `CHANGELOG.md`, `CONTRIBUTING.md`.
+- CI: `.github/workflows/ci.yml` checks the version only; its header says when the other jobs are added. Issue forms: `.github/ISSUE_TEMPLATE/`.
+- Documents: `README.md`, `docs/DECISIONS.md`, `docs/VERSIONS.md`, `docs/RELEASING.md` (the release procedure, after MinShell's; not tried here yet), `CHANGELOG.md`, `CONTRIBUTING.md`.
 - `docs/reference/`: the Modbus reference distilled from the standards (Application Protocol V1.1b3, Serial Line V1.02, TCP guide V1.0b, TCP Security, PI-MBUS-300 and secondary sources). Start at `00-MODBUS-REFERENCE.md`; its last section lists the decisions it raises. The standards themselves are not in git.
-- Not yet present, to be added when there is something for them: `docs/GUIDE.md`, `docs/RELEASING.md`, `Doxyfile` and the docs workflow, the ESP32 workflow, `keywords.txt`, `examples/`, `extras/`, the desktop test shim and the footprint sketches.
+- Not yet present, to be added when there is something for them: `docs/GUIDE.md`, `Doxyfile` and the docs workflow, the ESP32 workflow, `keywords.txt`, `examples/`, `extras/`, the desktop test shim and the footprint sketches.

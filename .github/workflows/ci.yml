@@ -1,7 +1,13 @@
 # Checks every pull request to main. For now only that the version is the same in all the places
-# that hold it; builds, tests, footprint and lint are added as the code they check is written
-# (the pattern is in the MinShell repository: unit tests on Linux, AVR and ESP32 builds, the
-# footprint size check, arduino-lint). Builds and tests only; nothing is published.
+# that hold it. The other jobs follow MinShell's workflow and are added as what they check comes
+# into being:
+#   - unit tests on Linux, AVR and ESP32 builds, example builds, the footprint size check: with
+#     the code, the tests, the examples and the footprint sketches;
+#   - arduino-lint (strict, library-manager: submit, then update once the library is in the
+#     Arduino index): when legacy/ is removed and the repository is public. Until then it fails
+#     on the sketch in legacy/examples (rule LD003) and on the url in library.properties, which
+#     a private repository answers with 404 (rule LP042).
+# Builds and tests only; nothing is published.
 #
 # A pushed version tag (v0.1.0) runs it once more and checks that the tag is "v" + the version
 # (tools/check_version.py).
