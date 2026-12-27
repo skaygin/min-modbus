@@ -92,9 +92,9 @@ Each of these is finished when it has run on hardware, not when the desktop test
 
 ### 5. Towards the first release
 
-1. Examples, `keywords.txt`, the guide and the API pages.
-2. `legacy/` is removed; the lint job goes into CI.
-3. The repository is made public. From then on every change goes by pull request.
+1. Done, 2026-12-27: the repository is public. Every change goes by pull request.
+2. Examples, `keywords.txt`, the guide and the API pages.
+3. `legacy/` is removed; the lint job goes into CI.
 4. The release, by [RELEASING.md](RELEASING.md). It has all three transports.
 
 ## Not planned for the first release

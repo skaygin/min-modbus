@@ -102,9 +102,9 @@ its own idea of the protocol. The Python library is chosen when the tests are se
 
 ## Open source, once the repository is ready to show
 
-The library will be open source. The repository stays private until it has been checked for
-sensitive data and enough is decided and written down for it to stand up to a reader. MinShell
-has been released, so its release no longer holds this one back.
+The library is open source. The repository stayed private until it had been checked for
+sensitive data and enough was decided and written down for it to stand up to a reader; it was
+made public on 2026-12-27, before the first release.
 
 ## Function codes of the first version
 

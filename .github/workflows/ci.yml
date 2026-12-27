@@ -6,9 +6,8 @@
 #   - the example builds, and the other ESP32 boards and cores (esp32-all.yml): with the
 #     examples;
 #   - arduino-lint (strict, library-manager: submit, then update once the library is in the
-#     Arduino index): when legacy/ is removed and the repository is public. Until then it fails
-#     on the sketch in legacy/examples (rule LD003) and on the url in library.properties, which
-#     a private repository answers with 404 (rule LP042).
+#     Arduino index): when legacy/ is removed. Until then it fails on the sketch in
+#     legacy/examples (rule LD003).
 # Builds and tests only; nothing is published.
 #
 # A pushed version tag (v0.1.0) runs it once more and checks that the tag is "v" + the version
