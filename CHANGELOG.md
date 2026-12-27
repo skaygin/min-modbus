@@ -19,7 +19,7 @@ Nothing is released yet. The manifests say 0.0.0 until the first release.
 - `ModbusAscii`: a Modbus ASCII server on a `Stream`, with the unit address, broadcast for
   function codes 05, 06, 15 and 16. The sketch gives it its frame buffer, an array of
   `MODBUS_FRAME_SIZE` bytes, so that two endpoints of which only one is used can share one.
-  Not yet run over the serial port of a board.
 - `ModbusRtu`: a Modbus RTU server on a `Stream`. A frame ends when the line has been silent
   for the time given to the constructor, `MODBUS_RTU_SILENCE(baud)`. It takes its frame buffer
-  from the sketch as `ModbusAscii` does.
+  from the sketch as `ModbusAscii` does. Run on a Mega over its USB serial port, as is
+  `ModbusAscii`.

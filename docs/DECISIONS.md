@@ -210,6 +210,9 @@ Done on 2026-12-27 with pymodbus 3.17.0, which needs Python 3.11 or later:
   `platformio.ini`: the library and the desktop stand-in, with the endpoint on a TCP connection
   (Winsock on Windows, POSIX sockets elsewhere). It listens on 127.0.0.1 only.
 - CI runs the tests on Linux. They say nothing about a serial port or a board.
+- With the RTU endpoint the same tests run in both framings, and against a board over its
+  serial port (`test/device/`, `MINMODBUS_PORT`), which adds pyserial at a fixed version. On a
+  board the EEPROM test is left out, so that a developer's board keeps its EEPROM.
 
 ## Changes reach `main` as MinShell's do
 

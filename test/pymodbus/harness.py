@@ -2,6 +2,11 @@
 
 The server is built with `pio run -e server`. Another program can be named in the environment
 variable MINMODBUS_SERVER.
+
+With the environment variable MINMODBUS_PORT set to a serial port (COM3, /dev/ttyACM0), the
+tests that go through pymodbus talk to a board on that port instead (test/device), and the
+tests that need the desktop server are skipped. MINMODBUS_BAUD is the baud rate, 19200 if it
+is not set.
 """
 
 import os
@@ -15,8 +20,12 @@ ROOT = Path(__file__).resolve().parents[2]
 HOST = "127.0.0.1"
 UNIT = 1  # the unit address of the server
 
-_process = None
-_port = None
+SERIAL_PORT = os.environ.get("MINMODBUS_PORT")
+SERIAL_BAUD = int(os.environ.get("MINMODBUS_BAUD", "19200"))
+# The framing of the board on the serial port: "rtu" or "ascii" (MINMODBUS_FRAMING).
+SERIAL_FRAMING = os.environ.get("MINMODBUS_FRAMING", "rtu")
+
+_servers = {}  # framing -> (process, port)
 
 
 def server_program():
@@ -27,30 +36,29 @@ def server_program():
     return ROOT / ".pio" / "build" / "server" / exe
 
 
-def start_server():
-    """Starts the server once for the whole run and returns its port."""
-    global _process, _port
-    if _process is not None and _process.poll() is None:
-        return _port
+def start_server(framing="ascii"):
+    """Starts the server for a framing ("ascii" or "rtu") once for the run; returns its port."""
+    if framing in _servers and _servers[framing][0].poll() is None:
+        return _servers[framing][1]
     program = server_program()
     if not program.exists():
         sys.exit(f"{program} is missing: build it with `pio run -e server`")
-    _process = subprocess.Popen([str(program)], stdout=subprocess.PIPE, text=True)
-    line = _process.stdout.readline().split()
+    process = subprocess.Popen([str(program), framing], stdout=subprocess.PIPE, text=True)
+    line = process.stdout.readline().split()
     if len(line) != 2 or line[0] != "port":
-        stop_server()
+        process.kill()
         sys.exit(f"{program} did not print its port")
-    _port = int(line[1])
-    return _port
+    _servers[framing] = (process, int(line[1]))
+    return _servers[framing][1]
 
 
 def stop_server():
-    global _process
-    if _process is not None:
-        _process.kill()
-        _process.wait()
-        _process.stdout.close()
-        _process = None
+    """Stops every server that was started."""
+    for process, _ in _servers.values():
+        process.kill()
+        process.wait()
+        process.stdout.close()
+    _servers.clear()
 
 
 def lrc(data):
@@ -58,6 +66,27 @@ def lrc(data):
     6.2.1; docs/reference/20-serial-line.md, section 4). Written here apart from the library
     and from pymodbus."""
     return (-sum(data)) & 0xFF
+
+
+def crc(data):
+    """The CRC of the bytes, low byte first as it is sent (Serial Line V1.02, 6.2.2, steps 1 to
+    8; docs/reference/20-serial-line.md, section 3). Written here apart from the library and
+    from pymodbus."""
+    register = 0xFFFF
+    for byte in data:
+        register ^= byte
+        for _ in range(8):
+            carry = register & 1
+            register >>= 1
+            if carry:
+                register ^= 0xA001
+    return bytes([register & 0xFF, register >> 8])
+
+
+def rtu_frame(unit, pdu):
+    """The RTU frame of a PDU for a unit address."""
+    body = bytes([unit]) + bytes(pdu)
+    return body + crc(body)
 
 
 def frame(unit, pdu):
@@ -71,8 +100,8 @@ class RawLine:
 
     SILENCE = 0.3  # seconds without an answer that count as no answer
 
-    def __init__(self):
-        self.socket = socket.create_connection((HOST, start_server()), timeout=3)
+    def __init__(self, framing="ascii"):
+        self.socket = socket.create_connection((HOST, start_server(framing)), timeout=3)
         self.socket.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
 
     def close(self):
@@ -98,6 +127,26 @@ class RawLine:
                 break
             data += piece
         return data
+
+    def read_bytes(self, quiet=0.2, timeout=3.0):
+        """What comes back until nothing has come for `quiet` seconds: an RTU answer."""
+        data = b""
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
+            self.socket.settimeout(quiet)
+            try:
+                piece = self.socket.recv(1024)
+            except socket.timeout:
+                break
+            if not piece:
+                break
+            data += piece
+        return data
+
+    def rtu(self, data):
+        """Sends bytes as they are and returns the bytes that come back (b"" if none)."""
+        self.socket.sendall(bytes(data))
+        return self.read_bytes()
 
     def ask(self, text):
         """Sends characters and returns the answer frame as text ("" if there is none)."""
