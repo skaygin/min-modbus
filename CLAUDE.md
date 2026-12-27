@@ -2,7 +2,7 @@
 
 A small-footprint Modbus device (server) library for Arduino boards. Firmware describes its registers once, in tables in flash; the library reads requests from one or more `Stream` endpoints and answers them.
 
-Originally a 2016 slave for AVR (RTU and ASCII). The project is being revived after a long pause, and is being rewritten as a library in the manner of its sibling, MinShell (`../min-shell`). Layout, build commands and conventions will be added here as each is settled and verified.
+Originally a 2016 slave for AVR (RTU and ASCII). The project is being revived after a long pause, and is being rewritten as a library in the manner of its sibling, MinShell (https://github.com/skaygin/min-shell; the owner has it next to this repository, in `../min-shell`). Layout, build commands and conventions are added here as each is settled and verified.
 
 ## What the library is for
 
@@ -10,7 +10,7 @@ Originally a 2016 slave for AVR (RTU and ASCII). The project is being revived af
 - **Small footprint on AVR**, with no heap. RTU and ASCII over any `Stream`; TCP as a different frame header on a `Client`.
 - **Several endpoints** serving the same map.
 
-None of this is built yet. The reasoning and the open questions are in `.work/00-HANDOFF.md` (not in git).
+The serial endpoints are built and TCP is not; "Where things are today" below says what exists. The owner's working notes are in `.work/00-HANDOFF.md`, which is not in git.
 
 ## Design priority: small footprint
 
