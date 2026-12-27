@@ -9,12 +9,20 @@ waits for. It is updated when a step is finished or the order changes.
 - Decided and written down: scope, platforms, transports, function codes, the table design, the
   test client, the change and release process.
 - Not written: the library. `src/` holds a placeholder header and the version macros.
-- Not run: anything. The table design was chosen by building measuring code for an Uno and
-  reading its sizes; that code has not answered a request and is not the start of the library.
+- Not run: any Modbus code. The table design was chosen by building measuring code for an Uno
+  and reading its sizes; that code has not answered a request and is not the start of the
+  library. The desktop tests run (`pio test -e native`), with nothing of the library to test
+  yet.
 
 ## Steps
 
-### 1. Comparison builds
+### 1. Comparison builds (done)
+
+Done on 2026-12-27; built, not run on a board. With the chosen table design the measuring code
+is the smallest at each of the five maps of the reference device, by 1190 to 2154 bytes of
+flash on an Uno against the smallest of the three. The three libraries are RTU and the
+measuring code is ASCII, so the figures are not like for like until the RTU endpoint exists;
+they are measured again with the footprint sketches before the README shows any.
 
 The reference device of the table measurements, built for an Uno with three existing libraries:
 CMB27/ModbusRTUSlave, yaacov/ArduinoModbusSlave and nanoMODBUS. The aim is to know where the
@@ -23,14 +31,12 @@ README will later show. Measuring code only; it does not go into the package.
 
 ### 2. A way to run code
 
-- The desktop test shim: a small stand-in for the Arduino core, as MinShell has, so that
-  everything that needs no hardware is tested on a desktop and in CI.
+- Done: the desktop test shim, a small stand-in for the Arduino core taken from MinShell, so
+  that everything that needs no hardware is tested on a desktop and in CI.
 - The pymodbus tests: the desktop build answers requests from pymodbus at a fixed version, over
   a TCP socket carrying ASCII frames at first. Damaged frames are written by the tests
-  themselves.
-
-Waits for: a C++ compiler on the development machine, or the choice to run desktop tests in CI
-only.
+  themselves. They are written with the ASCII endpoint (step 3), the first code that answers a
+  request.
 
 ### 3. The library, ASCII first
 
