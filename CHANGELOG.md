@@ -26,3 +26,6 @@ Nothing is released yet. The manifests say 0.0.0 until the first release.
 - RS-485: `poll(direction)` of both endpoints calls a function of the sketch to switch the
   transceiver to sending before an answer and back after it. The library touches no pin. Not
   tried on an RS-485 line yet.
+- ESP32: the library builds for it, and the EEPROM entries exist there. The sketch calls
+  `EEPROM.begin()` and, after a request, `EEPROM.commit()`; the library does not commit. Run
+  on a classic ESP32 over its USB serial port, in RTU and in ASCII.

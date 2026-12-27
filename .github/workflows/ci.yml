@@ -137,3 +137,7 @@ jobs:
         env:
           PLATFORMIO_BUILD_SRC_FLAGS: ${{ env.WARNINGS_AS_ERRORS }}
         run: pio test -e esp32dev --without-uploading --without-testing
+      - name: The device of the pymodbus tests for an ESP32 (built, not run; warnings are errors)
+        env:
+          PLATFORMIO_BUILD_SRC_FLAGS: ${{ env.WARNINGS_AS_ERRORS }}
+        run: pio run -e esp32_rtu -e esp32_ascii

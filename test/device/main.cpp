@@ -7,10 +7,14 @@
 //
 //   pio run -e mega_rtu -t upload       Modbus RTU, 19200 baud, 8 data bits, even parity
 //   pio run -e mega_ascii -t upload     Modbus ASCII, 19200 baud, 7 data bits, even parity
+//   pio run -e esp32_rtu -t upload      the same on a classic ESP32; also -e esp32_ascii
 //
 // Unit address 1. The tests leave the EEPROM alone when they run against a board.
 #include <Arduino.h>
 #include <MinModbus.h>
+#ifdef ARDUINO_ARCH_ESP32
+#include <EEPROM.h>
+#endif
 #include "../server/DeviceMap.h"
 
 #ifndef DEVICE_BAUD
@@ -28,8 +32,22 @@ static ModbusRtu modbus(Serial, deviceMap, 1, frame, MODBUS_RTU_SILENCE(DEVICE_B
 
 void setup()
 {
+#ifdef LED_BUILTIN
     pinMode(LED_BUILTIN, OUTPUT);
+#endif
+#ifdef ARDUINO_ARCH_ESP32
+    EEPROM.begin(32); // the map has EEPROM bytes 0 to 23
+#endif
     Serial.begin(DEVICE_BAUD, DEVICE_FORMAT);
 }
 
-void loop() { modbus.poll(); }
+void loop()
+{
+#ifdef ARDUINO_ARCH_ESP32
+    // the EEPROM is a copy in RAM there: what a request wrote goes to flash here
+    if (modbus.poll())
+        EEPROM.commit();
+#else
+    modbus.poll();
+#endif
+}

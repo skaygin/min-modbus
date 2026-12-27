@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2016-2026 Serkan KAYGIN
 //
-// Tests on a board: pio test -e uno (or -e mega).
+// Tests on a board: pio test -e uno (or -e mega, -e esp32dev).
 //
 // The tests of the register map, the same as on the desktop: there the flash, the RAM and the
 // EEPROM are stand-ins, here they are real. EEPROM bytes 16 to 23 are written and put back.
