@@ -17,6 +17,8 @@ What is here:
   `test_unit/`, and by `test_board/` on a Mega.
 - `RtuTests.h`: the tests of the RTU endpoint: bytes in, time passes, bytes out. On the
   desktop the tests stop the clock and move it; on a Mega `delay()` waits.
+- `DirectionTests.h`: the tests of `poll(direction)` of both endpoints, for an RS-485 line:
+  when the function that switches the transceiver is called.
 - `test_board/`: tests on a board, `pio test -e uno` or `-e mega`. The map tests, because flash,
   RAM and EEPROM are stand-ins on the desktop; EEPROM bytes 16 to 23 are written and put back.
   The request, ASCII and RTU tests need about 6.5 KB of RAM and are left out on an Uno.
@@ -32,4 +34,4 @@ What is here:
 
 Planned, each with the code that needs it:
 
-- The RS-485 direction pin, and the tests on an ESP32.
+- The tests on an ESP32, and on an RS-485 line.

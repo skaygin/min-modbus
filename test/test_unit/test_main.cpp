@@ -14,6 +14,7 @@
 #include "../RequestTests.h"
 #include "../AsciiTests.h"
 #include "../RtuTests.h"
+#include "../DirectionTests.h"
 
 TesterStream tester;
 
@@ -59,6 +60,7 @@ int main()
     run_request_tests();
     run_ascii_tests();
     run_rtu_tests();
+    run_direction_tests();
     UNITY_END();
 
     return 0;

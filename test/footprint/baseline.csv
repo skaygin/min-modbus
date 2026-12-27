@@ -6,6 +6,7 @@ mega_map2,3296,482
 mega_map3,3716,496
 mega_map4,5344,506
 mega_map5,3024,458
+mega_rs485,3332,473
 mega_rtu1,3304,473
 mega_rtu2,3312,489
 mega_rtu3,3732,503
@@ -19,6 +20,7 @@ uno_map2,2904,482
 uno_map3,3304,496
 uno_map4,4528,506
 uno_map5,2632,458
+uno_rs485,2940,466
 uno_rtu1,2912,473
 uno_rtu2,2920,489
 uno_rtu3,3320,503

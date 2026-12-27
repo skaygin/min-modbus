@@ -19,6 +19,7 @@
 #include "../RequestTests.h"
 #include "../AsciiTests.h"
 #include "../RtuTests.h"
+#include "../DirectionTests.h"
 #endif
 
 void setUp(void) {}
@@ -33,6 +34,7 @@ void setup()
     run_request_tests();
     run_ascii_tests();
     run_rtu_tests();
+    run_direction_tests();
 #endif
     UNITY_END();
 }

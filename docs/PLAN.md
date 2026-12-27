@@ -10,18 +10,19 @@ waits for. It is updated when a step is finished or the order changes.
   test client, the change and release process.
 - Written: the register map (entries, handlers, the lookup of one address), the request code
   (a request PDU in, the response PDU out) and the ASCII and RTU endpoints, with tests on the
-  desktop. Not written: the RS-485 direction pin and the TCP endpoint.
+  desktop, and `poll(direction)` for an RS-485 line. Not written: the TCP endpoint.
 - Tested against a client that is not our own code: the request code and both endpoints, on
   the desktop, with pymodbus 3.17.0 over a TCP socket.
 - Run on a board, an Arduino Mega 2560, 2026-12-27: the on-board tests (`test/test_board/`),
-  40 of 40, with the map on real flash, RAM and EEPROM and the endpoints on a test stream; and
+  43 of 43, with the map on real flash, RAM and EEPROM and the endpoints on a test stream; and
   pymodbus driving the board over its USB serial port at 19200 baud, in RTU (8E1) and in ASCII
   (7E1), 16 of 16 each, three runs each.
-- Not run: an Uno, an ESP32, another baud rate, an RS-485 line.
+- Not run: an Uno, an ESP32, another baud rate, an RS-485 line with a transceiver.
 - Measured: the footprint sketches (`test/footprint/`). On an Uno an RTU server costs 1444
   bytes of flash over a serial echo with one entry of holding registers, 3076 with all four
   tables and every kind of entry, and 1180 for a device that is only read; an ASCII server 16
-  bytes less; both framings in one sketch 2094 with one entry. RAM: the frame buffer of 256
+  bytes less; both framings in one sketch 2094 with one entry; RS-485 28 more with the port
+  register. RAM: the frame buffer of 256
   bytes, 17 for an RTU endpoint and 10 for an ASCII one, none for the map.
 
 ## Steps
@@ -75,9 +76,9 @@ With them, as each becomes possible: the ESP32 build job in CI, the first exampl
 
 1. Done on a Mega: ASCII driven by pymodbus over the serial port.
 2. Done on a Mega, over its USB serial port: the RTU endpoint (`ModbusRtu`). Its frame end is
-   a silence on the line, which a polled `Stream` sees only as well as the loop allows. Next
-   here: RS-485 direction control, measured first, since `digitalWrite` and `pinMode` cost
-   about 200 bytes on an Uno.
+   a silence on the line, which a polled `Stream` sees only as well as the loop allows.
+   RS-485 direction control is written (`poll(direction)`, a function of the sketch) and
+   tested for when it is called; it has not been on an RS-485 line.
 3. ESP32: the same tests, and how EEPROM writes are committed.
 4. The TCP endpoint, on a `Client`.
 5. The faster table walker as a build option.

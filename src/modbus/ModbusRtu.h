@@ -46,6 +46,9 @@
  * noticed (the specification has such a frame dropped). A polled Stream does not show when a
  * byte arrived. What such a gap damages is caught by the CRC.
  *
+ * On an RS-485 line the sketch gives poll() a function that switches the transceiver
+ * (ModbusDirection).
+ *
  * An endpoint takes 17 bytes of RAM on AVR, and its frame buffer MODBUS_FRAME_SIZE (256 by
  * default).
  */
@@ -82,10 +85,36 @@ public:
      *
      * @return true if a request was carried out or answered with an exception
      */
-    bool poll();
+    bool poll()
+    {
+        uint16_t length = receive();
+        if (length > 1)
+            stream_.write(buffer_, length);
+        return length != 0;
+    }
+
+    /**
+     * As poll(), for an RS-485 line: `direction` is called with true before the answer, and
+     * with false after flush() of the stream has waited until the last byte is sent. It is not
+     * called when nothing is answered.
+     */
+    bool poll(ModbusDirection direction)
+    {
+        uint16_t length = receive();
+        if (length > 1)
+        {
+            direction(true);
+            stream_.write(buffer_, length);
+            stream_.flush();
+            direction(false);
+        }
+        return length != 0;
+    }
 
 private:
-    bool process(uint16_t length);
+    // 0: no request; 1: carried out, nothing to send; else the length of the answer in the buffer
+    uint16_t receive();
+    uint16_t process(uint16_t length);
 
     Stream &stream_;
     const ModbusMap *map_;

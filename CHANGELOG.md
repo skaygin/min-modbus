@@ -23,3 +23,6 @@ Nothing is released yet. The manifests say 0.0.0 until the first release.
   for the time given to the constructor, `MODBUS_RTU_SILENCE(baud)`. It takes its frame buffer
   from the sketch as `ModbusAscii` does. Run on a Mega over its USB serial port, as is
   `ModbusAscii`.
+- RS-485: `poll(direction)` of both endpoints calls a function of the sketch to switch the
+  transceiver to sending before an answer and back after it. The library touches no pin. Not
+  tried on an RS-485 line yet.

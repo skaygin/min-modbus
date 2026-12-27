@@ -331,7 +331,6 @@ void run_rtu_tests(void)
 #ifdef MINMODBUS_NATIVE
     RUN_TEST(test_rtu_clock_wraps);
     RUN_TEST(test_rtu_silence_for_a_baud_rate);
-    nativeClockManual = false;
 #endif
 }
 

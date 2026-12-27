@@ -41,6 +41,9 @@
  * specification calls more than 1 second an error). An unfinished frame is dropped when the
  * next `:` arrives.
  *
+ * On an RS-485 line the sketch gives poll() a function that switches the transceiver
+ * (ModbusDirection).
+ *
  * An endpoint takes 10 bytes of RAM on AVR, and its frame buffer MODBUS_FRAME_SIZE (256 by
  * default).
  */
@@ -73,10 +76,21 @@ public:
      * @return true if a request was carried out or answered with an exception; characters
      *         behind it wait for the next call
      */
-    bool poll();
+    bool poll() { return receive(0); }
+
+    /**
+     * As poll(), for an RS-485 line: `direction` is called with true before the answer, and
+     * with false after flush() of the stream has waited until the last character is sent. It
+     * is not called when nothing is answered.
+     */
+    bool poll(ModbusDirection direction) { return receive(direction); }
 
 private:
-    bool process();
+    // One body for both: in a sketch that calls only poll() the compiler sees that `direction`
+    // is always null and leaves the RS-485 part out (measured on AVR, where builds are
+    // optimised as a whole).
+    bool receive(ModbusDirection direction);
+    bool process(ModbusDirection direction);
     void writeByte(uint8_t value);
 
     Stream &stream_;

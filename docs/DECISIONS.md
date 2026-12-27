@@ -341,7 +341,8 @@ Decided with the endpoint (2026-12-27):
   only `0`-`9` and `A`-`F` and does not say what a receiver does with lower case.
 - The unit address is given to the constructor and can be changed with `setAddress()`, so a
   sketch can keep it in EEPROM. The value is not checked against the range 1 to 247.
-- The endpoint does not call `flush()` after an answer.
+- The endpoint does not call `flush()` after an answer, unless it is given a function for
+  RS-485 (see below).
 
 ## The sketch gives an endpoint its frame buffer
 
@@ -388,4 +389,48 @@ Decided with the endpoint (2026-12-27):
   RAM and could miss the end of a frame when `loop()` is slow.
 - No wait of 3.5 characters at start-up and none before the answer: the answer follows the
   silence that ended the request.
-- The RS-485 direction pin is not part of this endpoint yet; it is measured and added apart.
+- RS-485 is decided apart, below.
+
+## RS-485: the sketch switches the direction, in a function given to `poll()`
+
+Decided 2026-12-27. On an RS-485 line the transceiver is switched to sending before an answer
+and back when the last byte has left the port. The library does not touch a pin for this. The
+sketch writes a function and gives it to `poll()`:
+
+    void direction(bool send) { digitalWrite(2, send); }
+    // or, on an AVR, without digitalWrite:
+    void direction(bool send) { if (send) PORTD |= _BV(2); else PORTD &= ~_BV(2); }
+
+    void loop() { modbus.poll(direction); }
+
+`poll(direction)` calls it with true, writes the answer, calls `flush()` on the stream, which
+on a serial port waits until the last byte is sent, and calls it with false. It is not called
+when nothing is answered. `poll()` without it is as before and does not flush. Both endpoints
+have it. The sketch makes the pin an output.
+
+Six ways were measured on an Uno with map 1 in RTU, in bytes of flash over the sketch without
+RS-485 (RAM in the last column):
+
+| Way | Not used | Used, port register | Used, `digitalWrite`, new to the sketch | Used, `digitalWrite`, in the sketch already | RAM |
+|---|---|---|---|---|---|
+| Function given to `poll()` | 0 | 28 | 312 | 34 | 0 |
+| Function kept in the endpoint | 72 | 98 | 362 | 90 | 2 |
+| Pin number in the library | 292 | - | 360 | 72 | 1 |
+| A `Stream` around the port | 22 | 242 | 578 | not measured | 33 |
+
+- A pin number in the library, the usual way, links `digitalWrite` and `pinMode` into every
+  sketch that has the endpoint, with RS-485 or without.
+- Writing the port register inside the library would tie it to one family of chips.
+- With a function the sketch decides: `digitalWrite` where the sketch has it anyway, the
+  register where it does not. It also serves a transceiver with two pins or the other
+  polarity.
+- With ASCII the function costs 44 bytes with the port register.
+- The library has no ready-made function for the common case: it would be two lines.
+- How it is free when not used differs between the endpoints. `ModbusRtu` has the sending in
+  the two `poll()` functions in its header, so the one a sketch does not call is not there.
+  `ModbusAscii` has one body that takes the function, and with `poll()` alone the compiler
+  sees that it is always null; that rests on AVR builds being optimised as a whole, which the
+  Arduino IDE and PlatformIO do. Doing ASCII the first way cost 16 bytes in every sketch.
+
+Not tested: a real RS-485 line. The unit tests show when the function is called, on the
+desktop and on a Mega; that the timing suits a transceiver and a second node is unproven.

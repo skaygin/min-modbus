@@ -19,7 +19,7 @@ static uint16_t crc16(const uint8_t *data, uint16_t length)
     return crc;
 }
 
-bool ModbusRtu::poll()
+uint16_t ModbusRtu::receive()
 {
     int c = stream_.read();
     uint32_t now = (uint32_t)micros();
@@ -33,40 +33,41 @@ bool ModbusRtu::poll()
                 length_++;
         } while ((c = stream_.read()) >= 0);
         last_ = now;
-        return false;
+        return 0;
     }
     uint16_t length = length_;
     if (length == 0 || (uint32_t)(now - last_) < silence_)
-        return false;
+        return 0;
     length_ = 0;
     return process(length);
 }
 
-// The line is silent after `length` bytes. True if they were a request for this device.
-bool ModbusRtu::process(uint16_t length)
+// The line is silent after `length` bytes. If they are a request for this device it is carried
+// out, and the answer is left in the buffer: returns its length, 1 if there is none to send,
+// 0 if the bytes were not a request for this device.
+uint16_t ModbusRtu::process(uint16_t length)
 {
     // address, function code and CRC at least; and not more than the buffer holds
     if (length < 4 || length > MODBUS_FRAME_SIZE || crc16(buffer_, length) != 0)
-        return false;
+        return 0;
     uint8_t address = buffer_[0];
     if (address == 0)
     {
         uint8_t function = buffer_[1];
         if (function != 5 && function != 6 && function != 15 && function != 16)
-            return false;
+            return 0;
     }
     else if (address != address_)
-        return false;
+        return 0;
 
     uint8_t pduLength = (uint8_t)(length - 3);
     modbusRequest(map_, buffer_ + 1, &pduLength);
     if (address == 0)
-        return true; // a broadcast is never answered
+        return 1; // a broadcast is never answered
 
     length = (uint16_t)(pduLength + 1); // the address and the PDU
     uint16_t crc = crc16(buffer_, length);
     buffer_[length++] = (uint8_t)crc;
     buffer_[length++] = (uint8_t)(crc >> 8);
-    stream_.write(buffer_, length);
-    return true;
+    return length; // at least 5
 }
