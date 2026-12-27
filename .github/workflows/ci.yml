@@ -107,6 +107,10 @@ jobs:
         env:
           PLATFORMIO_BUILD_SRC_FLAGS: ${{ env.WARNINGS_AS_ERRORS }}
         run: pio test -e uno -e mega --without-uploading --without-testing
+      - name: The device of the pymodbus tests for a Mega (built, not run; warnings are errors)
+        env:
+          PLATFORMIO_BUILD_SRC_FLAGS: ${{ env.WARNINGS_AS_ERRORS }}
+        run: pio run -e mega_rtu -e mega_ascii
       - name: Build footprint sketches
         run: pio run -d test/footprint
       - name: Footprint sizes against baseline.csv

@@ -210,6 +210,9 @@ Done on 2026-12-27 with pymodbus 3.17.0, which needs Python 3.11 or later:
   `platformio.ini`: the library and the desktop stand-in, with the endpoint on a TCP connection
   (Winsock on Windows, POSIX sockets elsewhere). It listens on 127.0.0.1 only.
 - CI runs the tests on Linux. They say nothing about a serial port or a board.
+- With the RTU endpoint the same tests run in both framings, and against a board over its
+  serial port (`test/device/`, `MINMODBUS_PORT`), which adds pyserial at a fixed version. On a
+  board the EEPROM test is left out, so that a developer's board keeps its EEPROM.
 
 ## Changes reach `main` as MinShell's do
 
@@ -325,8 +328,9 @@ Confirmed by the owner:
 Decided with the endpoint (2026-12-27):
 
 - The class is `ModbusAscii`, and the others will be `ModbusRtu` and `ModbusTcp`:
-  `ModbusAscii modbus(Serial, deviceMap, 1);` and `modbus.poll()` in `loop()`. It has no
-  virtual functions and takes `MODBUS_FRAME_SIZE` + 7 bytes of RAM on AVR.
+  `ModbusAscii modbus(Serial, deviceMap, 1, frame);` and `modbus.poll()` in `loop()`. It has no
+  virtual functions and takes 10 bytes of RAM on AVR beside its frame buffer (see "The sketch
+  gives an endpoint its frame buffer").
 - `poll()` writes the whole answer before it returns. With a serial port it therefore takes as
   long as the port needs to accept the answer: on AVR about half a second for the longest frame
   at 9600 baud. Sending a few characters for each call was the alternative; it costs state and
@@ -337,4 +341,96 @@ Decided with the endpoint (2026-12-27):
   only `0`-`9` and `A`-`F` and does not say what a receiver does with lower case.
 - The unit address is given to the constructor and can be changed with `setAddress()`, so a
   sketch can keep it in EEPROM. The value is not checked against the range 1 to 247.
-- The endpoint does not call `flush()` after an answer.
+- The endpoint does not call `flush()` after an answer, unless it is given a function for
+  RS-485 (see below).
+
+## The sketch gives an endpoint its frame buffer
+
+Decided 2026-12-27, before the RTU endpoint was written. An endpoint does not hold its frame
+buffer; the sketch defines an array of `MODBUS_FRAME_SIZE` bytes and passes it to the
+constructor:
+
+    uint8_t frame[MODBUS_FRAME_SIZE];
+    ModbusAscii ascii(Serial, deviceMap, 1, frame);
+
+The reason is the device that offers RTU and ASCII on one port and keeps the choice in EEPROM,
+as the 2016 code did with one class and a protocol argument. With a buffer inside each endpoint
+such a sketch would carry two, about 530 bytes of RAM on an Uno, one of them never used. With
+the buffer passed in, both endpoints are given the same array and the sketch polls the one that
+is chosen. A sketch with one mode does not link the other framing.
+
+- Cost, measured with the footprint sketches on an Uno: 36 bytes of flash and 3 bytes of RAM
+  for an endpoint (the pointer, and a buffer of 256 bytes where ASCII alone used 255).
+- Endpoints that share a buffer must not be polled in turn: a frame is collected over several
+  calls of `poll()`. Endpoints on two ports that are both served need a buffer each.
+- One class with a mode switch, the shape of the 2016 code, was the alternative. It links both
+  framings into every sketch and was not taken.
+
+## The RTU endpoint
+
+Decided with the endpoint (2026-12-27):
+
+- The class is `ModbusRtu`, shaped like `ModbusAscii`:
+  `ModbusRtu modbus(Serial, deviceMap, 1, frame, MODBUS_RTU_SILENCE(9600));` and
+  `modbus.poll()` in `loop()`. It takes 17 bytes of RAM on AVR beside the frame buffer.
+- The silence that ends a frame is an argument in microseconds, and `MODBUS_RTU_SILENCE(baud)`
+  works it out: 3.5 characters of 11 bits, and the fixed 1750 microseconds above 19200 baud.
+  A `Stream` does not know its baud rate. With a constant baud rate the compiler does the
+  division; passing the baud rate itself would link a 32-bit division into every sketch.
+  `setSilence()` changes it, for a device that keeps its baud rate in EEPROM.
+- A frame is complete at the first `poll()` that finds nothing to read and the silence over,
+  counted from the `poll()` that read the last byte. `loop()` therefore has to come round more
+  often than the silence lasts while a frame arrives. A longer silence than the specification's
+  may be given where bytes arrive in bursts.
+- The CRC is computed bit by bit, without the specification's two tables of 256 bytes: flash
+  comes before speed. A frame is checked by running the CRC over all of it, its own CRC
+  included, which gives 0 for a good frame.
+- The time of the last byte is kept as 32-bit `micros()`. A 16-bit time would save 4 bytes of
+  RAM and could miss the end of a frame when `loop()` is slow.
+- No wait of 3.5 characters at start-up and none before the answer: the answer follows the
+  silence that ended the request.
+- RS-485 is decided apart, below.
+
+## RS-485: the sketch switches the direction, in a function given to `poll()`
+
+Decided 2026-12-27. On an RS-485 line the transceiver is switched to sending before an answer
+and back when the last byte has left the port. The library does not touch a pin for this. The
+sketch writes a function and gives it to `poll()`:
+
+    void direction(bool send) { digitalWrite(2, send); }
+    // or, on an AVR, without digitalWrite:
+    void direction(bool send) { if (send) PORTD |= _BV(2); else PORTD &= ~_BV(2); }
+
+    void loop() { modbus.poll(direction); }
+
+`poll(direction)` calls it with true, writes the answer, calls `flush()` on the stream, which
+on a serial port waits until the last byte is sent, and calls it with false. It is not called
+when nothing is answered. `poll()` without it is as before and does not flush. Both endpoints
+have it. The sketch makes the pin an output.
+
+Six ways were measured on an Uno with map 1 in RTU, in bytes of flash over the sketch without
+RS-485 (RAM in the last column):
+
+| Way | Not used | Used, port register | Used, `digitalWrite`, new to the sketch | Used, `digitalWrite`, in the sketch already | RAM |
+|---|---|---|---|---|---|
+| Function given to `poll()` | 0 | 28 | 312 | 34 | 0 |
+| Function kept in the endpoint | 72 | 98 | 362 | 90 | 2 |
+| Pin number in the library | 292 | - | 360 | 72 | 1 |
+| A `Stream` around the port | 22 | 242 | 578 | not measured | 33 |
+
+- A pin number in the library, the usual way, links `digitalWrite` and `pinMode` into every
+  sketch that has the endpoint, with RS-485 or without.
+- Writing the port register inside the library would tie it to one family of chips.
+- With a function the sketch decides: `digitalWrite` where the sketch has it anyway, the
+  register where it does not. It also serves a transceiver with two pins or the other
+  polarity.
+- With ASCII the function costs 44 bytes with the port register.
+- The library has no ready-made function for the common case: it would be two lines.
+- How it is free when not used differs between the endpoints. `ModbusRtu` has the sending in
+  the two `poll()` functions in its header, so the one a sketch does not call is not there.
+  `ModbusAscii` has one body that takes the function, and with `poll()` alone the compiler
+  sees that it is always null; that rests on AVR builds being optimised as a whole, which the
+  Arduino IDE and PlatformIO do. Doing ASCII the first way cost 16 bytes in every sketch.
+
+Not tested: a real RS-485 line. The unit tests show when the function is called, on the
+desktop and on a Mega; that the timing suits a transceiver and a second node is unproven.

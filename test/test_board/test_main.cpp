@@ -6,7 +6,7 @@
 // The tests of the register map, the same as on the desktop: there the flash, the RAM and the
 // EEPROM are stand-ins, here they are real. EEPROM bytes 16 to 23 are written and put back.
 //
-// The tests of the request code and of the ASCII endpoint run here too where the RAM allows
+// The tests of the request code and of the ASCII and RTU endpoints run here too where the RAM allows
 // it. They need about 6.5 KB (a device with 2000 coils and 125 registers, the requests, and test
 // streams that hold the longest frame), which a Mega has and an Uno has not; an Uno runs the
 // map tests only.
@@ -18,6 +18,8 @@
 #define BOARD_REQUEST_TESTS 1
 #include "../RequestTests.h"
 #include "../AsciiTests.h"
+#include "../RtuTests.h"
+#include "../DirectionTests.h"
 #endif
 
 void setUp(void) {}
@@ -31,6 +33,8 @@ void setup()
 #ifdef BOARD_REQUEST_TESTS
     run_request_tests();
     run_ascii_tests();
+    run_rtu_tests();
+    run_direction_tests();
 #endif
     UNITY_END();
 }

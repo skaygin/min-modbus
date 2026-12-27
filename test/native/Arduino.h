@@ -39,7 +39,13 @@ int digitalRead(uint8_t pin);
 int analogRead(uint8_t pin);
 void analogWrite(uint8_t pin, int val);
 unsigned long millis(void);
+unsigned long micros(void);
 void delay(unsigned long ms);
+
+// The clock is the computer's, unless a test takes it over: with nativeClockManual set, time
+// stands still at nativeClockMicros and only delay() and the test move it.
+extern bool nativeClockManual;
+extern unsigned long nativeClockMicros;
 
 #include "WString.h"
 #include "Print.h"
