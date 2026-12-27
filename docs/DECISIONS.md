@@ -325,8 +325,9 @@ Confirmed by the owner:
 Decided with the endpoint (2026-12-27):
 
 - The class is `ModbusAscii`, and the others will be `ModbusRtu` and `ModbusTcp`:
-  `ModbusAscii modbus(Serial, deviceMap, 1);` and `modbus.poll()` in `loop()`. It has no
-  virtual functions and takes `MODBUS_FRAME_SIZE` + 7 bytes of RAM on AVR.
+  `ModbusAscii modbus(Serial, deviceMap, 1, frame);` and `modbus.poll()` in `loop()`. It has no
+  virtual functions and takes 10 bytes of RAM on AVR beside its frame buffer (see "The sketch
+  gives an endpoint its frame buffer").
 - `poll()` writes the whole answer before it returns. With a serial port it therefore takes as
   long as the port needs to accept the answer: on AVR about half a second for the longest frame
   at 9600 baud. Sending a few characters for each call was the alternative; it costs state and
@@ -338,3 +339,25 @@ Decided with the endpoint (2026-12-27):
 - The unit address is given to the constructor and can be changed with `setAddress()`, so a
   sketch can keep it in EEPROM. The value is not checked against the range 1 to 247.
 - The endpoint does not call `flush()` after an answer.
+
+## The sketch gives an endpoint its frame buffer
+
+Decided 2026-12-27, before the RTU endpoint was written. An endpoint does not hold its frame
+buffer; the sketch defines an array of `MODBUS_FRAME_SIZE` bytes and passes it to the
+constructor:
+
+    uint8_t frame[MODBUS_FRAME_SIZE];
+    ModbusAscii ascii(Serial, deviceMap, 1, frame);
+
+The reason is the device that offers RTU and ASCII on one port and keeps the choice in EEPROM,
+as the 2016 code did with one class and a protocol argument. With a buffer inside each endpoint
+such a sketch would carry two, about 530 bytes of RAM on an Uno, one of them never used. With
+the buffer passed in, both endpoints are given the same array and the sketch polls the one that
+is chosen. A sketch with one mode does not link the other framing.
+
+- Cost, measured with the footprint sketches on an Uno: 36 bytes of flash and 3 bytes of RAM
+  for an endpoint (the pointer, and a buffer of 256 bytes where ASCII alone used 255).
+- Endpoints that share a buffer must not be polled in turn: a frame is collected over several
+  calls of `poll()`. Endpoints on two ports that are both served need a buffer each.
+- One class with a mode switch, the shape of the 2016 code, was the alternative. It links both
+  framings into every sketch and was not taken.

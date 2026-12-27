@@ -17,5 +17,6 @@ Nothing is released yet. The manifests say 0.0.0 until the first release.
   of a device, and a table brings only the code it needs. A write of several items is checked
   as a whole before anything is written.
 - `ModbusAscii`: a Modbus ASCII server on a `Stream`, with the unit address, broadcast for
-  function codes 05, 06, 15 and 16, and `MODBUS_FRAME_SIZE` for the size of its buffer. Not yet
-  run over the serial port of a board.
+  function codes 05, 06, 15 and 16. The sketch gives it its frame buffer, an array of
+  `MODBUS_FRAME_SIZE` bytes, so that two endpoints of which only one is used can share one.
+  Not yet run over the serial port of a board.

@@ -60,7 +60,7 @@ bool ModbusAscii::poll()
             high_ = digit;
             state_ = ASCII_LOW;
         }
-        else if (length_ < sizeof(buffer_)) // a frame that is too long is dropped
+        else if (length_ < MODBUS_FRAME_SIZE - 1) // a frame that is too long is dropped
         {
             buffer_[length_++] = (uint8_t)((high_ << 4) | digit);
             state_ = ASCII_HIGH;

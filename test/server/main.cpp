@@ -119,7 +119,8 @@ static const ModbusMap deviceMap PROGMEM = {
 };
 
 static SocketStream line;
-static ModbusAscii modbus(line, deviceMap, 1);
+static uint8_t frame[MODBUS_FRAME_SIZE];
+static ModbusAscii modbus(line, deviceMap, 1, frame);
 
 int main(int argc, char **argv)
 {

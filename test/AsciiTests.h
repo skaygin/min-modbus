@@ -16,7 +16,8 @@
 #include "TesterStream.h"
 
 static TesterStream asciiLine;
-static ModbusAscii asciiDevice(asciiLine, rqMap, 0x11);
+static uint8_t asciiFrame[MODBUS_FRAME_SIZE];
+static ModbusAscii asciiDevice(asciiLine, rqMap, 0x11, asciiFrame);
 
 // sends a text and polls once; returns what the device wrote
 static const char *asciiSend(const char *text, bool expectHandled)
@@ -227,7 +228,8 @@ void test_ascii_two_endpoints(void)
     asciiSetUp();
     // a second port with its own address serves the same map
     static TesterStream otherLine;
-    static ModbusAscii otherDevice(otherLine, rqMap, 0x20);
+    static uint8_t otherFrame[MODBUS_FRAME_SIZE];
+    static ModbusAscii otherDevice(otherLine, rqMap, 0x20, otherFrame);
     // half a frame on the first port does not disturb the second
     asciiLine.input(":1103006B");
     TEST_ASSERT_FALSE(asciiDevice.poll());
