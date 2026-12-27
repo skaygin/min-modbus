@@ -16,7 +16,8 @@ so that the library is not tested only against its own idea of the protocol.
   between them, and requests that a correct client does not make. They write the bytes
   themselves and compare the bytes that come back.
 - `harness.py` starts and stops the servers and holds the frame writers.
-- `test/device/` is the same device as a sketch for a Mega, for the tests on a board below.
+- `test/device/` is the same device as a sketch for a Mega or a classic ESP32, for the tests on
+  a board below.
 
 What is expected is taken from the specifications as distilled in `docs/reference/`, and each
 test names the place.
@@ -36,11 +37,11 @@ minute, most of it waiting to see that a damaged frame is not answered.
 
 ## On a board
 
-The tests of `test_client.py` also run against a Mega over its serial port, at 19200 baud with
-even parity. Upload the device, then name the port and the framing:
+The tests of `test_client.py` also run against a Mega or a classic ESP32 over its serial port,
+at 19200 baud with even parity. Upload the device, then name the port and the framing:
 
 ```sh
-pio run -e mega_rtu -t upload                    # or -e mega_ascii
+pio run -e mega_rtu -t upload                    # or -e mega_ascii, -e esp32_rtu, -e esp32_ascii
 MINMODBUS_PORT=COM3 MINMODBUS_FRAMING=rtu python -m unittest discover -s test/pymodbus -v
 ```
 
@@ -52,6 +53,6 @@ it is. The sketch stays on the board afterwards.
 
 On the desktop the connection is a TCP socket, so those runs say nothing about a serial port:
 the character format, the speed, or how a board keeps up. The runs on a board show that for
-one board, one speed and a USB serial port; an RS-485 line with a direction pin is not tested.
+two boards (a Mega and a classic ESP32), one speed and a USB serial port; an RS-485 line with a direction pin is not tested.
 CI runs the desktop tests on Linux; the Windows half of the server's socket code and the board
 are run only on a developer's machine.

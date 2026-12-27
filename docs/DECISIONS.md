@@ -274,8 +274,8 @@ The decisions above come from measuring code that was written for the purpose, o
 the pinned compiler: three layouts and two leaner forms, each with the same device. The code was
 built and its sizes read; it was not run on a board. The sizes will differ in the library, which
 has endpoints, several transports and more checks, so the numbers here say which design is
-smaller and not what the library will weigh. How EEPROM writes are committed on ESP32 is decided
-when the ESP32 build starts.
+smaller and not what the library will weigh. How EEPROM writes are committed on ESP32 was left
+for the ESP32 build; it is decided below ("EEPROM on ESP32: the sketch commits").
 
 ## The map in a sketch: names, read-only entries, EEPROM
 
@@ -290,13 +290,31 @@ Decided with the first library code (2026-12-27):
 - A handler is `uint8_t handler(const void *argument, uint8_t index, uint16_t *value, bool
   write)` and returns 0 or an exception code, as in the measuring code.
 - On AVR the EEPROM handlers call avr-libc (`eeprom_read_*`, `eeprom_update_*`), which is what
-  was measured; a write changes only the bytes that differ. There are no EEPROM entries on
-  ESP32 until its commit is decided.
+  was measured; a write changes only the bytes that differ. For ESP32 see "EEPROM on ESP32: the
+  sketch commits" below.
 
 A write to a read-only item is answered with exception 02 (illegal data address); the
 specification names no code for it. A value above 255 written to a byte entry is refused with
 exception 03 (illegal data value) and not cut to its low byte. The handler refuses it while
 writing, as a function entry does, so the items of the request before it are written by then.
+
+## EEPROM on ESP32: the sketch commits
+
+Decided with the ESP32 build (2026-12-27). On ESP32 the EEPROM is a copy in RAM of a block in
+flash: `EEPROM.write()` changes the copy, and `EEPROM.commit()` writes the whole block, and only
+if a byte has changed (read in the EEPROM library of Arduino-ESP32 3.3.12). The EEPROM entries
+exist there too, and the library leaves both ends to the sketch: `EEPROM.begin(size)` in
+`setup()`, and `if (modbus.poll()) EEPROM.commit();` in `loop()`. A word is stored low byte
+first, as on AVR.
+
+It costs nothing on AVR and adds nothing to the request code. What it gives up: the client has
+its answer before the flash is written and does not learn of a commit that fails, and a sketch
+without the commit line loses what was written at the next reset. The other ways were weighed:
+
+- the handler commits after each item: a write of 16 registers writes the block up to 16 times;
+- the request code commits after a write request: it would then know about EEPROM in every
+  ESP32 sketch, or need a hook;
+- no EEPROM entries on ESP32: a sketch would write its own function entry for the same thing.
 
 ## The four tables in a sketch: one `ModbusMap`
 

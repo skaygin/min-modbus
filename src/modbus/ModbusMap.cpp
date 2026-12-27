@@ -4,6 +4,31 @@
 
 #if defined(__AVR__) || defined(MINMODBUS_NATIVE)
 #include <avr/eeprom.h>
+#elif defined(ARDUINO_ARCH_ESP32)
+#include <EEPROM.h>
+// The EEPROM of ESP32 is a copy in RAM of a block in flash. These give it the names of avr-libc,
+// so that the handlers below are the same code: the "pointer" is the EEPROM address, a word is
+// stored low byte first, and EEPROM.write() marks the copy as changed only if the byte differs.
+// Nothing is committed here; the sketch does that (ModbusMap.h).
+static inline uint8_t eeprom_read_byte(const uint8_t *p)
+{
+    return EEPROM.read((int)(uintptr_t)p);
+}
+static inline void eeprom_update_byte(uint8_t *p, uint8_t value)
+{
+    EEPROM.write((int)(uintptr_t)p, value);
+}
+static inline uint16_t eeprom_read_word(const uint16_t *p)
+{
+    const uint8_t *b = (const uint8_t *)p;
+    return (uint16_t)(eeprom_read_byte(b) | (eeprom_read_byte(b + 1) << 8));
+}
+static inline void eeprom_update_word(uint16_t *p, uint16_t value)
+{
+    uint8_t *b = (uint8_t *)p;
+    eeprom_update_byte(b, (uint8_t)value);
+    eeprom_update_byte(b + 1, (uint8_t)(value >> 8));
+}
 #endif
 
 // This is the small way and not the fast one: the table is searched for every item
@@ -73,7 +98,7 @@ uint8_t modbusRamBits(const void *argument, uint8_t index, uint16_t *value, bool
     return MODBUS_OK;
 }
 
-#if defined(__AVR__) || defined(MINMODBUS_NATIVE)
+#if defined(__AVR__) || defined(MINMODBUS_NATIVE) || defined(ARDUINO_ARCH_ESP32)
 // The argument is the EEPROM address of the entry's first item, carried in a pointer.
 uint8_t modbusEepromWords(const void *argument, uint8_t index, uint16_t *value, bool write)
 {

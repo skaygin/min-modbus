@@ -17,7 +17,11 @@ waits for. It is updated when a step is finished or the order changes.
   43 of 43, with the map on real flash, RAM and EEPROM and the endpoints on a test stream; and
   pymodbus driving the board over its USB serial port at 19200 baud, in RTU (8E1) and in ASCII
   (7E1), 16 of 16 each, three runs each.
-- Not run: an Uno, an ESP32, another baud rate, an RS-485 line with a transceiver.
+- Run on a classic ESP32 (an esp32dev board, Arduino-ESP32 3.3.12), 2026-12-27: the on-board
+  tests, 42 of 42, with the EEPROM entries committed and read again from flash; and pymodbus
+  over the USB serial port at 19200 baud, in RTU and in ASCII, 16 of 16 each, three runs each.
+- Not run: an Uno, an ESP32-S3 or -C3 (built only), another baud rate, an RS-485 line with a
+  transceiver.
 - Measured: the footprint sketches (`test/footprint/`). On an Uno an RTU server costs 1444
   bytes of flash over a serial echo with one entry of holding registers, 3076 with all four
   tables and every kind of entry, and 1180 for a device that is only read; an ASCII server 16
@@ -70,7 +74,7 @@ In small branches, each with its unit tests:
    over a TCP socket (`test/server/`), with raw frames for what pymodbus cannot send.
 6. Function 43/14, Read Device Identification, as an optional part.
 
-With them, as each becomes possible: the ESP32 build job in CI, the first example.
+With them, as each becomes possible: the first example. The ESP32 build job is in CI.
 
 ### 4. Boards
 
@@ -79,7 +83,8 @@ With them, as each becomes possible: the ESP32 build job in CI, the first exampl
    a silence on the line, which a polled `Stream` sees only as well as the loop allows.
    RS-485 direction control is written (`poll(direction)`, a function of the sketch) and
    tested for when it is called; it has not been on an RS-485 line.
-3. ESP32: the same tests, and how EEPROM writes are committed.
+3. Done on a classic ESP32: the same tests. The sketch commits EEPROM writes
+   ([DECISIONS.md](DECISIONS.md)).
 4. The TCP endpoint, on a `Client`.
 5. The faster table walker as a build option.
 
