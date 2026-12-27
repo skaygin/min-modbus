@@ -1,8 +1,7 @@
 """The desktop server, in RTU framing, given frames that pymodbus cannot send.
 
 The bytes are written here (harness.py). What is expected comes from "MODBUS over Serial Line"
-V1.02, section 2.5.1, as distilled in docs/reference/20-serial-line.md (section 3, RTU mode;
-section 1, addresses and broadcast), and from the header of src/modbus/ModbusRtu.h where the
+V1.02 (section 2.5.1, RTU mode; sections 2.1 and 2.2, addresses and broadcast), and from the header of src/modbus/ModbusRtu.h where the
 device decides. The requests themselves, their limits and exceptions, do not depend on the
 framing and are tested in test_frames.py.
 

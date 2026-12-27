@@ -4,9 +4,9 @@
 // Tests of the Modbus ASCII endpoint (src/modbus/ModbusAscii.h): characters go in, characters
 // come out. The device is the one of RequestTests.h, which is included before this file.
 //
-// The frame `:1103006B00037E` is the one whose LRC docs/reference/00-MODBUS-REFERENCE.md
-// records as checked (11 03 00 6B 00 03 -> 7E). The other LRCs here were computed apart from
-// the library, as the two's complement of the sum of the bytes.
+// The LRCs here were computed apart from the library, as the two's complement of the sum of
+// the bytes. For the frame `:1103006B00037E`: 11 + 03 + 00 + 6B + 00 + 03 = 82, and
+// 100 - 82 = 7E (all hexadecimal).
 #ifndef MINMODBUS_ASCII_TESTS_H
 #define MINMODBUS_ASCII_TESTS_H
 

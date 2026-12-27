@@ -63,15 +63,13 @@ def stop_server():
 
 def lrc(data):
     """The LRC of the bytes: the two's complement of their sum (Serial Line V1.02, 2.5.2.2 and
-    6.2.1; docs/reference/20-serial-line.md, section 4). Written here apart from the library
-    and from pymodbus."""
+    6.2.1). Written here apart from the library and from pymodbus."""
     return (-sum(data)) & 0xFF
 
 
 def crc(data):
     """The CRC of the bytes, low byte first as it is sent (Serial Line V1.02, 6.2.2, steps 1 to
-    8; docs/reference/20-serial-line.md, section 3). Written here apart from the library and
-    from pymodbus."""
+    8). Written here apart from the library and from pymodbus."""
     register = 0xFFFF
     for byte in data:
         register ^= byte

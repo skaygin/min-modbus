@@ -2,7 +2,7 @@
 
 A small-footprint Modbus device (server) library for Arduino boards. Firmware describes its registers once, in tables in flash; the library reads requests from one or more `Stream` endpoints and answers them.
 
-Originally a 2016 slave for AVR (RTU and ASCII). The project is being revived after a long pause, and is being rewritten as a library in the manner of its sibling, MinShell (`../min-shell`). Layout, build commands and conventions will be added here as each is settled and verified.
+Originally a 2016 slave for AVR (RTU and ASCII). The project is being revived after a long pause, and is being rewritten as a library in the manner of its sibling, MinShell (https://github.com/skaygin/min-shell; the owner has it next to this repository, in `../min-shell`). Layout, build commands and conventions are added here as each is settled and verified.
 
 ## What the library is for
 
@@ -10,7 +10,7 @@ Originally a 2016 slave for AVR (RTU and ASCII). The project is being revived af
 - **Small footprint on AVR**, with no heap. RTU and ASCII over any `Stream`; TCP as a different frame header on a `Client`.
 - **Several endpoints** serving the same map.
 
-None of this is built yet. The reasoning and the open questions are in `.work/00-HANDOFF.md` (not in git).
+The serial endpoints are built and TCP is not; "Where things are today" below says what exists. The owner's working notes are in `.work/00-HANDOFF.md`, which is not in git.
 
 ## Design priority: small footprint
 
@@ -56,5 +56,5 @@ If `.work/00-HANDOFF.md` exists, read it first. It holds the assessment of the p
 - `platformio.ini`: copied from MinShell and renamed. `pio test -e native` runs the desktop unit tests in `test/test_unit/` on the Arduino stand-in in `test/native/`, which is MinShell's; it needs `g++` on the PATH. `pio test -e uno -e mega --without-uploading --without-testing` compiles the on-board test (`test/test_board/`); `pio test -e mega` runs it on a board. `pio test -e esp32dev` does the same on a classic ESP32; the S3 and C3 environments compile and have not run. `test/footprint/` is a project of its own with the footprint sketches (the five maps of the reference device as ASCII and as RTU servers, one sketch with both and one with RS-485, for Uno and Mega): `pio run -d test/footprint`, then `python test/footprint/sizes.py` compares the sizes with `baseline.csv` (`--update` rewrites it). `pio run -e server` builds the desktop server of `test/server/` (the ASCII and RTU endpoints on a TCP socket), and `python -m unittest discover -s test/pymodbus` drives it with pymodbus 3.17.0 (fixed in `test/pymodbus/requirements.txt`; Python 3.11 or later) and with raw frames. `pio run -e mega_rtu -t upload` (or `-e mega_ascii`) puts the same device on a Mega (`test/device/`), and the same tests drive it over the serial port with `MINMODBUS_PORT` and `MINMODBUS_FRAMING` set (`test/pymodbus/README.md`). `test/README.md` says what is planned.
 - CI: `.github/workflows/ci.yml` checks the version, runs the unit tests and the pymodbus tests, compiles for Uno, Mega and a classic ESP32 and checks the footprint sizes; its header says when the other jobs are added. Issue forms: `.github/ISSUE_TEMPLATE/`.
 - Documents: `README.md`, `docs/DECISIONS.md`, `docs/PLAN.md` (the order of work; update it when a step is finished), `docs/VERSIONS.md`, `docs/RELEASING.md` (the release procedure, after MinShell's; not tried here yet), `CHANGELOG.md`, `CONTRIBUTING.md`.
-- `docs/reference/`: the Modbus reference distilled from the standards (Application Protocol V1.1b3, Serial Line V1.02, TCP guide V1.0b, TCP Security, PI-MBUS-300 and secondary sources). Start at `00-MODBUS-REFERENCE.md`; its last section lists the decisions it raises. The standards themselves are not in git.
+- `.work/reference/` (not in git, the owner's working notes): the Modbus reference distilled from the standards (Application Protocol V1.1b3, Serial Line V1.02, TCP guide V1.0b, TCP Security, PI-MBUS-300 and secondary sources). Start at `00-MODBUS-REFERENCE.md`. In code, tests and documents cite the specification and its section, not these notes. The standards themselves are not in git either.
 - Not yet present, to be added when there is something for them: `docs/GUIDE.md`, `Doxyfile` and the docs workflow, the ESP32 workflow, `keywords.txt`, `examples/` and `extras/`.

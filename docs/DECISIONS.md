@@ -28,11 +28,13 @@ The old slave is kept as the first commits of the repository and in `legacy/` un
 replaces it. The history was rewritten once, before the first release, to hold only that code
 and a short README.
 
-## The Modbus reference is in git; the standards are not
+## Neither the standards nor the notes on them are in git
 
-The reference distilled from the Modbus specifications is kept in `docs/reference/` and is the
-source for protocol facts in design and code. The specification documents themselves are not
-added to the repository.
+Protocol facts in design and code come from the Modbus specifications, which the Modbus
+Organization publishes, and the code and the tests name the document and the section. The
+specification documents are not added to the repository. Nor are the maintainer's working notes
+on them: they were in `docs/reference/` at first and were taken out, with their history, before
+the repository was made public (2026-12-27).
 
 ## The first version is a server only
 

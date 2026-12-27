@@ -5,8 +5,7 @@
 // PDU comes out. Run on the desktop (test_unit) and on a board (test_board).
 //
 // The "specification example" requests and responses are the examples of the Modbus
-// Application Protocol V1.1b3, sections 6.1 to 6.6, 6.11, 6.12 and 7, as recorded in
-// docs/reference/10-application-protocol.md.
+// Application Protocol V1.1b3, sections 6.1 to 6.6, 6.11, 6.12 and 7.
 #ifndef MINMODBUS_REQUEST_TESTS_H
 #define MINMODBUS_REQUEST_TESTS_H
 

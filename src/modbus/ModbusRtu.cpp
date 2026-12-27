@@ -2,8 +2,7 @@
 // Copyright (c) 2016-2026 Serkan KAYGIN
 #include "ModbusRtu.h"
 
-// Framing after "MODBUS over Serial Line" V1.02, section 2.5.1
-// (docs/reference/20-serial-line.md, section 3).
+// Framing after "MODBUS over Serial Line" V1.02, section 2.5.1.
 
 // The CRC of section 6.2.2, bit by bit: no table, 8 shifts for each byte. The value has the
 // byte that is sent first in its low half. The CRC of a frame with its own CRC is 0.

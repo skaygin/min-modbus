@@ -4,7 +4,7 @@
 #include <string.h>
 
 // The limits and the order of the checks are those of the Application Protocol V1.1b3
-// (docs/reference/10-application-protocol.md): the quantity and the byte count first
+// (section 4.5 and the diagram of each function code): the quantity and the byte count first
 // (exception 03), then the addresses (02), then the work itself.
 
 static inline uint16_t get16(const uint8_t *p)
