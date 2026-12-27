@@ -39,6 +39,22 @@ const uint8_t MODBUS_SERVER_DEVICE_FAILURE = 4;
 #error "MODBUS_FRAME_SIZE must be 16 to 256"
 #endif
 
+/**
+ * Switches an RS-485 transceiver between receiving and sending. A sketch writes it and gives it
+ * to poll() of an endpoint: it is called with true before an answer is sent and with false when
+ * the last byte has left the port.
+ *
+ * @code
+ * void direction(bool send) { digitalWrite(2, send); }
+ * // or, without digitalWrite, on an AVR:
+ * void direction(bool send) { if (send) PORTD |= _BV(2); else PORTD &= ~_BV(2); }
+ * @endcode
+ *
+ * The sketch makes the pin an output itself. The library touches no pin, so a sketch without
+ * RS-485 carries no pin code for it.
+ */
+typedef void (*ModbusDirection)(bool send);
+
 /** The largest PDU (function code and data) that fits in a frame: 253 by default. */
 #define MODBUS_PDU_SIZE (MODBUS_FRAME_SIZE - 3)
 

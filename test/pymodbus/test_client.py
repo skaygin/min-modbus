@@ -1,16 +1,18 @@
 """The desktop server driven by pymodbus, a Modbus client that is not our own code.
 
-Over a TCP socket with ASCII framing. What is expected comes from the Modbus Application
+Over a TCP socket, in ASCII and in RTU framing: the same tests for both. With MINMODBUS_PORT
+set (harness.py) they run once, over that serial port, against a board. What is expected comes from the Modbus Application
 Protocol V1.1b3 as distilled in docs/reference/10-application-protocol.md (the sections named
 below are that file's), and from the header comments of the library for what the specification
 leaves to the device. The device is described in test/server/main.cpp.
 """
 
 import logging
+import time
 import unittest
 
 from pymodbus import FramerType
-from pymodbus.client import ModbusTcpClient
+from pymodbus.client import ModbusSerialClient, ModbusTcpClient
 from pymodbus.exceptions import ModbusIOException
 
 import harness
@@ -26,14 +28,33 @@ def tearDownModule():
     harness.stop_server()
 
 
-class ClientTests(unittest.TestCase):
+class ClientCases:
+    """The tests; the classes at the end of the file say over what they run."""
+
+    FRAMING = "ascii"
+
     @classmethod
     def setUpClass(cls):
-        cls.client = ModbusTcpClient(
-            harness.HOST, port=harness.start_server(), framer=FramerType.ASCII, timeout=1, retries=0
-        )
+        framer = FramerType.RTU if cls.FRAMING == "rtu" else FramerType.ASCII
+        if harness.SERIAL_PORT:
+            cls.client = ModbusSerialClient(
+                harness.SERIAL_PORT,
+                framer=framer,
+                baudrate=harness.SERIAL_BAUD,
+                bytesize=8 if cls.FRAMING == "rtu" else 7,
+                parity="E",
+                stopbits=1,
+                timeout=1,
+                retries=0,
+            )
+        else:
+            cls.client = ModbusTcpClient(
+                harness.HOST, port=harness.start_server(cls.FRAMING), framer=framer, timeout=1, retries=0
+            )
         if not cls.client.connect():
-            raise AssertionError("pymodbus could not connect to the server")
+            raise AssertionError("pymodbus could not connect")
+        if harness.SERIAL_PORT:
+            time.sleep(2.5)  # opening the port resets an Arduino; its bootloader takes a while
 
     @classmethod
     def tearDownClass(cls):
@@ -94,6 +115,7 @@ class ClientTests(unittest.TestCase):
         self.refused(self.client.write_register(0x1000, 256), ILLEGAL_DATA_VALUE)
         self.assertEqual([0], self.holding(0x1000))
 
+    @unittest.skipIf(harness.SERIAL_PORT, "not on a board: it would change the board's EEPROM")
     def test_eeprom_registers(self):
         self.ok(self.client.write_registers(0x0900, [0x12, 0xFF, 0x00, 0x34]))
         self.assertEqual([0x12, 0xFF, 0x00, 0x34], self.holding(0x0900, 4))
@@ -214,7 +236,20 @@ class ClientTests(unittest.TestCase):
         # unit address 0: carried out, not answered
         self.ok(self.client.write_register(0x0205, 1))
         self.assertIsNone(self.client.write_register(0x0205, 0x7777, device_id=0, no_response_expected=True))
+        # the client leaves the line silent after a broadcast (the turnaround delay of the
+        # specification); in RTU the next request would otherwise run into this one
+        time.sleep(0.2)
         self.assertEqual([0x7777], self.holding(0x0205))
+
+
+@unittest.skipIf(harness.SERIAL_PORT and harness.SERIAL_FRAMING != "ascii", "the board speaks RTU")
+class AsciiClientTests(ClientCases, unittest.TestCase):
+    FRAMING = "ascii"
+
+
+@unittest.skipIf(harness.SERIAL_PORT and harness.SERIAL_FRAMING != "rtu", "the board speaks ASCII")
+class RtuClientTests(ClientCases, unittest.TestCase):
+    FRAMING = "rtu"
 
 
 if __name__ == "__main__":

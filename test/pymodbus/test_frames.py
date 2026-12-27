@@ -1,4 +1,4 @@
-"""The desktop server given frames that pymodbus cannot send: damaged ones, and requests that
+"""The desktop server, in ASCII framing, given frames that pymodbus cannot send: damaged ones, and requests that
 a correct client does not make.
 
 The frames are written here, character by character (harness.py). What is expected comes from
@@ -29,6 +29,7 @@ def tearDownModule():
     harness.stop_server()
 
 
+@unittest.skipIf(harness.SERIAL_PORT, "needs the desktop server")
 class FrameTests(unittest.TestCase):
     def setUp(self):
         self.line = harness.RawLine()

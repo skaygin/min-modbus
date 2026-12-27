@@ -24,7 +24,7 @@ static uint8_t hexValue(uint8_t c)
     return 0xFF;
 }
 
-bool ModbusAscii::poll()
+bool ModbusAscii::receive(ModbusDirection direction)
 {
     int c;
     while ((c = stream_.read()) >= 0)
@@ -42,7 +42,7 @@ bool ModbusAscii::poll()
             continue;
         if (state == ASCII_LINE_FEED)
         {
-            if (c == '\n' && process())
+            if (c == '\n' && process(direction))
                 return true;
             continue;
         }
@@ -60,7 +60,7 @@ bool ModbusAscii::poll()
             high_ = digit;
             state_ = ASCII_LOW;
         }
-        else if (length_ < sizeof(buffer_)) // a frame that is too long is dropped
+        else if (length_ < MODBUS_FRAME_SIZE - 1) // a frame that is too long is dropped
         {
             buffer_[length_++] = (uint8_t)((high_ << 4) | digit);
             state_ = ASCII_HIGH;
@@ -70,7 +70,7 @@ bool ModbusAscii::poll()
 }
 
 // A whole frame is in the buffer. True if it was a request for this device.
-bool ModbusAscii::process()
+bool ModbusAscii::process(ModbusDirection direction)
 {
     uint8_t length = length_;
     if (length < 3) // address, function code, LRC
@@ -96,6 +96,8 @@ bool ModbusAscii::process()
     if (address == 0)
         return true; // a broadcast is never answered
 
+    if (direction)
+        direction(true);
     stream_.write(':');
     sum = 0;
     for (uint8_t i = 0; i <= length; i++) // the address and the PDU
@@ -106,6 +108,11 @@ bool ModbusAscii::process()
     writeByte((uint8_t)(0 - sum));
     stream_.write('\r');
     stream_.write('\n');
+    if (direction)
+    {
+        stream_.flush(); // until the last character has left the port
+        direction(false);
+    }
     return true;
 }
 

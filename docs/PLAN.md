@@ -9,15 +9,21 @@ waits for. It is updated when a step is finished or the order changes.
 - Decided and written down: scope, platforms, transports, function codes, the table design, the
   test client, the change and release process.
 - Written: the register map (entries, handlers, the lookup of one address), the request code
-  (a request PDU in, the response PDU out) and the ASCII endpoint, with tests on the desktop.
-  Not written: the RTU and TCP endpoints.
-- Tested against a client that is not our own code: the request code and the ASCII endpoint,
-  on the desktop, with pymodbus 3.17.0 over a TCP socket.
-- Not run on a board: all of it.
-- Measured: the footprint sketches (`test/footprint/`). On an Uno an ASCII server costs 1392
-  bytes of flash over a serial echo with one entry of holding registers, 3024 with all four
-  tables and every kind of entry, and 1128 for a device that is only read; 263 bytes of RAM
-  for the endpoint, none for the map.
+  (a request PDU in, the response PDU out) and the ASCII and RTU endpoints, with tests on the
+  desktop, and `poll(direction)` for an RS-485 line. Not written: the TCP endpoint.
+- Tested against a client that is not our own code: the request code and both endpoints, on
+  the desktop, with pymodbus 3.17.0 over a TCP socket.
+- Run on a board, an Arduino Mega 2560, 2026-12-27: the on-board tests (`test/test_board/`),
+  43 of 43, with the map on real flash, RAM and EEPROM and the endpoints on a test stream; and
+  pymodbus driving the board over its USB serial port at 19200 baud, in RTU (8E1) and in ASCII
+  (7E1), 16 of 16 each, three runs each.
+- Not run: an Uno, an ESP32, another baud rate, an RS-485 line with a transceiver.
+- Measured: the footprint sketches (`test/footprint/`). On an Uno an RTU server costs 1444
+  bytes of flash over a serial echo with one entry of holding registers, 3076 with all four
+  tables and every kind of entry, and 1180 for a device that is only read; an ASCII server 16
+  bytes less; both framings in one sketch 2094 with one entry; RS-485 28 more with the port
+  register. RAM: the frame buffer of 256
+  bytes, 17 for an RTU endpoint and 10 for an ASCII one, none for the map.
 
 ## Steps
 
@@ -28,9 +34,11 @@ is the smallest at each of the five maps of the reference device, by 1190 to 215
 flash on an Uno against the smallest of the three. The three libraries are RTU and the
 measuring code is ASCII, so the figures are not like for like until the RTU endpoint exists;
 they are measured again with the footprint sketches before the README shows any. The library
-itself, measured with the footprint sketches, is 120 to 224 bytes larger than the measuring
-code was (an endpoint object in place of one static endpoint, and the cases the tests asked
-for), so the distance to the three is 966 to 1950 bytes, still ASCII against RTU.
+itself, measured with the footprint sketches, is larger than the measuring code was (an
+endpoint object in place of one static endpoint, the frame buffer given by the sketch, and
+the cases the tests asked for). With the RTU endpoint the comparison is like for like: on an
+Uno the library is 914 to 1898 bytes of flash smaller than the smallest of the three at each
+of the five maps. Built, and for the three libraries not run.
 
 The reference device of the table measurements, built for an Uno with three existing libraries:
 CMB27/ModbusRTUSlave, yaacov/ArduinoModbusSlave and nanoMODBUS. The aim is to know where the
@@ -49,13 +57,13 @@ README will later show. Measuring code only; it does not go into the package.
 
 In small branches, each with its unit tests:
 
-1. Done, not yet run on a board: the map: entries, the handlers for flash, RAM and EEPROM, the
+1. Done, run on a Mega: the map: entries, the handlers for flash, RAM and EEPROM, the
    lookup of one address. `pio test -e uno` (or `-e mega`) runs its tests on a board.
-2. Done, not yet run on a board: the request code: reading and writing bits and words, the
+2. Done, run on a Mega: the request code: reading and writing bits and words, the
    exception codes, the write check. Its tests use the examples of the specification. On a
    board they run on a Mega; an Uno has too little RAM for the test device.
-3. Done, not yet run on a board: the ASCII endpoint (`ModbusAscii`): frame reading, LRC, the
-   address, broadcast.
+3. Done, run on a Mega with a test stream, not yet over a serial port: the ASCII endpoint
+   (`ModbusAscii`): frame reading, LRC, the address, broadcast.
 4. Done, built and not run: the footprint sketches (`test/footprint/`), the five maps of the
    reference device as ASCII servers, with a baseline that CI compares.
 5. Done: the pymodbus tests (`test/pymodbus/`) against a desktop program that serves a map
@@ -66,10 +74,11 @@ With them, as each becomes possible: the ESP32 build job in CI, the first exampl
 
 ### 4. Boards
 
-1. ASCII on an Uno or Mega, driven by pymodbus over the serial port.
-2. The RTU endpoint. Its frame end is a silence on the line, which a polled `Stream` sees only as
-   well as the loop allows, so it is written with a board on the desk. RS-485 direction control
-   belongs here.
+1. Done on a Mega: ASCII driven by pymodbus over the serial port.
+2. Done on a Mega, over its USB serial port: the RTU endpoint (`ModbusRtu`). Its frame end is
+   a silence on the line, which a polled `Stream` sees only as well as the loop allows.
+   RS-485 direction control is written (`poll(direction)`, a function of the sketch) and
+   tested for when it is called; it has not been on an RS-485 line.
 3. ESP32: the same tests, and how EEPROM writes are committed.
 4. The TCP endpoint, on a `Client`.
 5. The faster table walker as a build option.

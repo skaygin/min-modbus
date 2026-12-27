@@ -28,12 +28,31 @@ int analogRead(uint8_t pin)
 }
 void analogWrite(uint8_t pin, int val) { nativeLastPinCall = {'P', pin, val}; }
 
-// real elapsed time, so Stream timeouts end
+bool nativeClockManual = false;
+unsigned long nativeClockMicros = 0;
+
+// real elapsed time, so Stream timeouts end; or the time a test has set
+unsigned long micros(void)
+{
+    using namespace std::chrono;
+    static const steady_clock::time_point start = steady_clock::now();
+    if (nativeClockManual)
+        return nativeClockMicros;
+    return (unsigned long)duration_cast<microseconds>(steady_clock::now() - start).count();
+}
+
 unsigned long millis(void)
 {
     using namespace std::chrono;
     static const steady_clock::time_point start = steady_clock::now();
+    if (nativeClockManual)
+        return nativeClockMicros / 1000;
     return (unsigned long)duration_cast<milliseconds>(steady_clock::now() - start).count();
 }
 
-void delay(unsigned long) {}
+// does not wait; moves the clock when a test has taken it over
+void delay(unsigned long ms)
+{
+    if (nativeClockManual)
+        nativeClockMicros += ms * 1000;
+}
