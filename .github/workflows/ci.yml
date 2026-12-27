@@ -1,8 +1,8 @@
-# Checks every pull request to main. For now only that the version is the same in all the places
-# that hold it. The other jobs follow MinShell's workflow and are added as what they check comes
-# into being:
-#   - unit tests on Linux, AVR and ESP32 builds, example builds, the footprint size check: with
-#     the code, the tests, the examples and the footprint sketches;
+# Checks every pull request to main: that the version is the same in all the places that hold
+# it, the unit tests on Linux, the tests with pymodbus against the desktop server, that the
+# library and the on-board test compile for Uno and Mega, and the footprint size check. The other jobs follow MinShell's workflow and are added
+# as what they check comes into being:
+#   - the ESP32 build and the example builds: with the ESP32 work and the examples;
 #   - arduino-lint (strict, library-manager: submit, then update once the library is in the
 #     Arduino index): when legacy/ is removed and the repository is public. Until then it fails
 #     on the sketch in legacy/examples (rule LD003) and on the url in library.properties, which
@@ -30,6 +30,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  PLATFORMIO_VERSION: "6.2.0"
+  WARNINGS_AS_ERRORS: "-Wall -Wextra -Werror"
+
 jobs:
   # library.properties, library.json, ModbusVersion.h and CHANGELOG.md agree
   version:
@@ -46,3 +50,64 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: python tools/check_version.py --tag "$TAG"
+
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.platformio
+          key: pio-native-${{ hashFiles('platformio.ini') }}
+      - name: Install PlatformIO
+        run: pip install "platformio==${PLATFORMIO_VERSION}"
+      - name: Unit tests (warnings are errors)
+        env:
+          PLATFORMIO_BUILD_SRC_FLAGS: ${{ env.WARNINGS_AS_ERRORS }}
+        run: pio test -e native
+
+  # the library on the desktop, answering pymodbus over a TCP socket (test/pymodbus/README.md)
+  pymodbus:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.platformio
+          key: pio-native-${{ hashFiles('platformio.ini') }}
+      - name: Install PlatformIO and pymodbus
+        run: pip install "platformio==${PLATFORMIO_VERSION}" -r test/pymodbus/requirements.txt
+      - name: Build the desktop server (warnings are errors)
+        env:
+          PLATFORMIO_BUILD_SRC_FLAGS: ${{ env.WARNINGS_AS_ERRORS }}
+        run: pio run -e server
+      - name: Tests with pymodbus and with raw frames
+        run: python -m unittest discover -s test/pymodbus -v
+
+  avr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.platformio
+          key: pio-avr-${{ hashFiles('platformio.ini', 'test/footprint/platformio.ini') }}
+      - name: Install PlatformIO
+        run: pip install "platformio==${PLATFORMIO_VERSION}"
+      - name: Library and on-board test (Uno, Mega; built, not run; warnings are errors)
+        env:
+          PLATFORMIO_BUILD_SRC_FLAGS: ${{ env.WARNINGS_AS_ERRORS }}
+        run: pio test -e uno -e mega --without-uploading --without-testing
+      - name: Build footprint sketches
+        run: pio run -d test/footprint
+      - name: Footprint sizes against baseline.csv
+        run: python test/footprint/sizes.py
