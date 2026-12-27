@@ -36,7 +36,7 @@ The owner is in charge; Claude assists.
 
 ## Rules
 
-1. **Never push to a remote** unless the owner asks for that push in the current session. Local commits, branches and tags are fine. (`.claude/settings.json` also denies `git push`.)
+1. **Never push to a remote.** Local commits, branches and tags are fine. The owner pushes. (`.claude/settings.json` also denies `git push`.)
 2. **No co-author trailer** in commit messages, and no other AI attribution lines.
 3. **Commit identity** is the owner's GitHub noreply address, already set in the repository. Never write another email address into a commit, a file or a manifest.
 4. **Stay inside this repository.** Do not create, change or delete anything outside it. Use `.work/` (git-ignored) for notes, downloads and scratch files. Editing `.gitignore` is allowed.
