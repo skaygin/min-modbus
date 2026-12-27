@@ -83,7 +83,7 @@ uint8_t modbusRomWords(const void *argument, uint8_t index, uint16_t *value, boo
 uint8_t modbusRamWords(const void *argument, uint8_t index, uint16_t *value, bool write);
 /** 16-bit variables in RAM, each pair in swapped order: a 32-bit variable, high word first on AVR and ESP32. */
 uint8_t modbusRamWordsSwapped(const void *argument, uint8_t index, uint16_t *value, bool write);
-/** 8-bit variables in RAM, one for each register. A write stores the low byte of the value. */
+/** 8-bit variables in RAM, one for each register. A value above 255 is refused with exception 03. */
 uint8_t modbusRamBytes(const void *argument, uint8_t index, uint16_t *value, bool write);
 /** Bits packed in bytes in RAM, eight for each byte, the lowest bit first. */
 uint8_t modbusRamBits(const void *argument, uint8_t index, uint16_t *value, bool write);
@@ -92,7 +92,7 @@ uint8_t modbusRamBits(const void *argument, uint8_t index, uint16_t *value, bool
 #if defined(__AVR__) || defined(MINMODBUS_NATIVE)
 /** 16-bit values in EEPROM, low byte first. A write changes only the bytes that differ. */
 uint8_t modbusEepromWords(const void *argument, uint8_t index, uint16_t *value, bool write);
-/** Bytes in EEPROM, one for each register. A write stores the low byte, and only if it differs. */
+/** Bytes in EEPROM, one for each register. A value above 255 is refused with exception 03; a byte is written only if it differs. */
 uint8_t modbusEepromBytes(const void *argument, uint8_t index, uint16_t *value, bool write);
 #endif
 
@@ -115,7 +115,11 @@ uint8_t modbusEepromBytes(const void *argument, uint8_t index, uint16_t *value, 
  */
 #define MODBUS_RAM_WORDS_SWAPPED(start, array, count) \
     ModbusEntry((start), (count), 0, modbusRamWordsSwapped, static_cast<const void *>(array))
-/** `count` registers, each one byte of the uint8_t array `array`. */
+/**
+ * `count` registers, each one byte of the uint8_t array `array`. A value above 255 is refused
+ * with exception 03 while writing, as a function entry refuses: the items of the request
+ * before it are written by then.
+ */
 #define MODBUS_RAM_BYTES(start, array, count) \
     ModbusEntry((start), (count), 0, modbusRamBytes, static_cast<const void *>(array))
 /** `count` bits from the uint8_t array `array`, eight in a byte. For coils and discrete inputs. */
@@ -124,7 +128,7 @@ uint8_t modbusEepromBytes(const void *argument, uint8_t index, uint16_t *value, 
 /** `count` registers of two EEPROM bytes each, from EEPROM address `offset`. */
 #define MODBUS_EEPROM_WORDS(start, offset, count) \
     ModbusEntry((start), (count), 0, modbusEepromWords, static_cast<uintptr_t>(offset))
-/** `count` registers of one EEPROM byte each, from EEPROM address `offset`. */
+/** `count` registers of one EEPROM byte each, from EEPROM address `offset`. Values as for MODBUS_RAM_BYTES. */
 #define MODBUS_EEPROM_BYTES(start, offset, count) \
     ModbusEntry((start), (count), 0, modbusEepromBytes, static_cast<uintptr_t>(offset))
 /**

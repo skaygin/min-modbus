@@ -8,8 +8,9 @@ waits for. It is updated when a step is finished or the order changes.
 
 - Decided and written down: scope, platforms, transports, function codes, the table design, the
   test client, the change and release process.
-- Written: the register map (entries, handlers, the lookup of one address), with tests on the
-  desktop. Not written: everything that answers a request.
+- Written: the register map (entries, handlers, the lookup of one address) and the request
+  code (a request PDU in, the response PDU out), with tests on the desktop. Not written: the
+  endpoints, so nothing reads a frame yet.
 - Not run: any Modbus code. The table design was chosen by building measuring code for an Uno
   and reading its sizes; that code has not answered a request and is not the start of the
   library. The desktop tests run (`pio test -e native`), with nothing of the library to test
@@ -45,7 +46,9 @@ In small branches, each with its unit tests:
 
 1. Done, not yet run on a board: the map: entries, the handlers for flash, RAM and EEPROM, the
    lookup of one address. `pio test -e uno` (or `-e mega`) runs its tests on a board.
-2. The request code: reading and writing bits and words, the exception codes, the write check.
+2. Done, not yet run on a board: the request code: reading and writing bits and words, the
+   exception codes, the write check. Its tests use the examples of the specification. On a
+   board they run on a Mega; an Uno has too little RAM for the test device.
 3. The ASCII endpoint: frame reading, LRC, the address, broadcast.
 4. Function 43/14, Read Device Identification, as an optional part.
 

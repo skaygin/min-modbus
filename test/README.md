@@ -10,9 +10,11 @@ What is here:
 - `TesterStream.h`: a `Stream` for tests, which the code under test reads from and writes to.
 
 - `MapTests.h`: the tests of the register map, run by both `test_unit/` and `test_board/`.
-- `test_board/`: tests on a board, `pio test -e uno` or `-e mega`. So far the map tests, because
-  flash, RAM and EEPROM are stand-ins on the desktop. EEPROM bytes 16 to 23 are written and put
-  back.
+- `RequestTests.h`: the tests of the request code, with the request and response examples of
+  the specification. Run by `test_unit/`, and by `test_board/` on a Mega.
+- `test_board/`: tests on a board, `pio test -e uno` or `-e mega`. The map tests, because flash,
+  RAM and EEPROM are stand-ins on the desktop; EEPROM bytes 16 to 23 are written and put back.
+  The request tests need about 2.5 KB of RAM and are left out on an Uno.
 
 Planned, each with the code that needs it:
 

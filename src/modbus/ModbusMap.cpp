@@ -51,10 +51,12 @@ uint8_t modbusRamWordsSwapped(const void *argument, uint8_t index, uint16_t *val
 uint8_t modbusRamBytes(const void *argument, uint8_t index, uint16_t *value, bool write)
 {
     uint8_t *p = (uint8_t *)argument + index;
-    if (write)
-        *p = (uint8_t)*value;
-    else
+    if (!write)
         *value = *p;
+    else if (*value > 0xFF)
+        return MODBUS_ILLEGAL_DATA_VALUE;
+    else
+        *p = (uint8_t)*value;
     return MODBUS_OK;
 }
 
@@ -86,10 +88,12 @@ uint8_t modbusEepromWords(const void *argument, uint8_t index, uint16_t *value, 
 uint8_t modbusEepromBytes(const void *argument, uint8_t index, uint16_t *value, bool write)
 {
     uint8_t *p = (uint8_t *)argument + index;
-    if (write)
-        eeprom_update_byte(p, (uint8_t)*value);
-    else
+    if (!write)
         *value = eeprom_read_byte(p);
+    else if (*value > 0xFF)
+        return MODBUS_ILLEGAL_DATA_VALUE;
+    else
+        eeprom_update_byte(p, (uint8_t)*value);
     return MODBUS_OK;
 }
 #endif

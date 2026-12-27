@@ -10,6 +10,7 @@
 #include <MinModbus.h>
 #include "../TesterStream.h"
 #include "../MapTests.h"
+#include "../RequestTests.h"
 
 TesterStream tester;
 
@@ -50,6 +51,7 @@ int main()
     RUN_TEST(test_version_macros);
     RUN_TEST(test_tester_stream);
     run_map_tests();
+    run_request_tests();
     UNITY_END();
 
     return 0;

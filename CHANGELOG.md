@@ -12,5 +12,7 @@ Nothing is released yet. The manifests say 0.0.0 until the first release.
   forms, a version check and a build configuration. The 2016 code is kept in `legacy/` and is
   replaced as the new library is written.
 - The register map: tables of entries in flash (`MODBUS_RAM_WORDS`, `MODBUS_ROM_WORDS`,
-  `MODBUS_EEPROM_WORDS`, `MODBUS_FUNCTION` and others) with a handler behind each entry. Nothing
-  answers a request yet.
+  `MODBUS_EEPROM_WORDS`, `MODBUS_FUNCTION` and others) with a handler behind each entry.
+- The request code for function codes 01 to 06, 15 and 16: a `ModbusMap` names the four tables
+  of a device, and a table brings only the code it needs. A write of several items is checked
+  as a whole before anything is written. There is no endpoint yet, so nothing reads a frame.

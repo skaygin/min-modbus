@@ -7,12 +7,14 @@
  * @file MinModbus.h
  * @brief Public header of MinModbus. The library is being written.
  *
- * So far it has the register map (modbus/ModbusMap.h); nothing answers a request yet. The
- * 2016 code it grows from is kept in legacy/ until it is replaced.
+ * So far it has the register map and the code that answers a request PDU; there is no
+ * endpoint yet, so nothing reads a frame. The 2016 code it grows from is kept in legacy/ until
+ * it is replaced.
  */
 
 #include "modbus/ModbusVersion.h"
 #include "modbus/ModbusCommon.h"
 #include "modbus/ModbusMap.h"
+#include "modbus/ModbusRequest.h"
 
 #endif //MINMODBUS_H

@@ -179,10 +179,13 @@ void test_map_ram_bytes(void)
     TEST_ASSERT_EQUAL_HEX16(0x00F3, v); // the high byte of the register is 0
     TEST_ASSERT_EQUAL_UINT8(MODBUS_OK, mapWrite(0x1001, 0x0044));
     TEST_ASSERT_EQUAL_HEX8(0x44, mapBytes[1]);
-    // the low byte of the value is stored; the neighbours are untouched
-    TEST_ASSERT_EQUAL_UINT8(MODBUS_OK, mapWrite(0x1001, 0x01FE));
+    TEST_ASSERT_EQUAL_UINT8(MODBUS_OK, mapWrite(0x1001, 0x00FF));
+    TEST_ASSERT_EQUAL_HEX8(0xFF, mapBytes[1]);
+    // a value that does not fit in a byte is refused and nothing is stored
+    TEST_ASSERT_EQUAL_UINT8(MODBUS_ILLEGAL_DATA_VALUE, mapWrite(0x1001, 0x0100));
+    TEST_ASSERT_EQUAL_UINT8(MODBUS_ILLEGAL_DATA_VALUE, mapWrite(0x1001, 0x01FE));
     TEST_ASSERT_EQUAL_HEX8(0x11, mapBytes[0]);
-    TEST_ASSERT_EQUAL_HEX8(0xFE, mapBytes[1]);
+    TEST_ASSERT_EQUAL_HEX8(0xFF, mapBytes[1]);
     TEST_ASSERT_EQUAL_HEX8(0xF3, mapBytes[2]);
 }
 
@@ -231,7 +234,8 @@ void test_map_eeprom(void)
     uint16_t v = 0xFFFF;
     // bytes: one register for each byte
     TEST_ASSERT_EQUAL_UINT8(MODBUS_OK, mapWrite(0x0900, 0x00A1));
-    TEST_ASSERT_EQUAL_UINT8(MODBUS_OK, mapWrite(0x0903, 0x01A4)); // low byte only
+    TEST_ASSERT_EQUAL_UINT8(MODBUS_OK, mapWrite(0x0903, 0x00A4));
+    TEST_ASSERT_EQUAL_UINT8(MODBUS_ILLEGAL_DATA_VALUE, mapWrite(0x0903, 0x01A5)); // does not fit in a byte
     TEST_ASSERT_EQUAL_HEX8(0xA1, eeprom_read_byte((const uint8_t *)(uintptr_t)(MAP_EEPROM_BASE)));
     TEST_ASSERT_EQUAL_HEX8(0xA4, eeprom_read_byte((const uint8_t *)(uintptr_t)(MAP_EEPROM_BASE + 3)));
     TEST_ASSERT_EQUAL_UINT8(MODBUS_OK, mapRead(0x0903, &v));

@@ -281,6 +281,32 @@ Decided with the first library code (2026-12-27):
   was measured; a write changes only the bytes that differ. There are no EEPROM entries on
   ESP32 until its commit is decided.
 
-Not decided, and carried over from the measuring code as it was: a write to a read-only item is
-answered with exception 02, and a value above 255 written to a byte entry is stored cut to its
-low byte and not refused.
+A write to a read-only item is answered with exception 02 (illegal data address); the
+specification names no code for it. A value above 255 written to a byte entry is refused with
+exception 03 (illegal data value) and not cut to its low byte. The handler refuses it while
+writing, as a function entry does, so the items of the request before it are written by then.
+
+## The four tables in a sketch: one `ModbusMap`
+
+Decided with the request code (2026-12-27):
+
+- A sketch names its tables in one `ModbusMap` in flash, always in the order coils, discrete
+  inputs, input registers, holding registers, with `MODBUS_COILS(entries)`,
+  `MODBUS_DISCRETE_INPUTS`, `MODBUS_INPUT_REGISTERS`, `MODBUS_HOLDING_REGISTERS`, and
+  `MODBUS_NO_TABLE` for one the device does not have. Endpoints are given the map, so several
+  can serve the same one. It is 28 bytes of flash on AVR and no RAM.
+- A table that is only read is written `MODBUS_COILS_READONLY` or
+  `MODBUS_HOLDING_REGISTERS_READONLY`. The write code is then not linked, and the writing
+  function codes are answered with exception 01, as for a table that is missing.
+- When a handler refuses while writing, its own code goes into the exception response: 03 from
+  a byte entry given a value above 255, whatever a function entry returns. The library does not
+  turn it into 04.
+
+Chosen while writing it, for the owner to confirm:
+
+- The build flag for the frame buffer is `MODBUS_FRAME_SIZE` (default 256, at least 16), counted
+  as an RTU frame, so the largest PDU is three bytes less. A read whose answer would not fit a
+  smaller buffer gets exception 03.
+- A request whose length does not fit its function code (too short, too long, a byte count that
+  disagrees with the quantity or with the length) gets exception 03. The specification gives 03
+  for a wrong byte count and says nothing about the other cases.
