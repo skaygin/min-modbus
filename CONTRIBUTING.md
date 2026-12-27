@@ -29,7 +29,7 @@ Please include:
   Arduino-ESP32 3.1.0"), and the MinModbus version;
 - the smallest sketch that shows the problem;
 - what you sent, what came back, and what you expected;
-- the transport (RTU, ASCII or TCP), the master you use, and the request and answer frames in hex if you can capture them.
+- the transport (RTU, ASCII or TCP), the client you use, and the request and answer frames in hex if you can capture them.
 
 ## Asking for a feature
 

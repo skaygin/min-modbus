@@ -346,20 +346,6 @@ later example.
 
 ## 12. Decisions the reference raises (for the owner)
 
-1. Function-code tiers (section 4): which are in the first version, and which are build options.
-2. Buffer default: full 256/260 or smaller with documented caps (the 2016 code used 73).
-3. Broadcast set: 05, 06, 15, 16 only, or any write.
-4. TCP server UI filtering: echo everything (guide-conformant) or a build option to answer only
-   {0, 0xFF, own id}.
-5. Client: one outstanding transaction per endpoint (proposal); retry policy; default timeouts.
-6. Gateway policies: queue size, 0A/0B rules, broadcast via UI 0, cached answers.
-7. RTU t1.5: enforce as far as polling allows, or detect frame end on t3.5 only. On AVR the
-   HardwareSerial buffer hides byte arrival times, so a true t1.5 check isn't possible from a polled
-   `Stream`.
-8. Diagnostics (FC 08/11/12) as an optional module, and its RAM cost.
-9. 32-bit and float helpers with selectable word order, or documentation only.
-10. Whether this reference (or parts of it) moves into `docs/`, which is in git.
-11. Secure TCP: out of scope, or supported as "bring your own TLS `Client`" plus an optional
-    authorization hook (ESP32 only).
-12. Naming in the API and docs: the current spec says client/server; the user asked for
-    master/slave too. Pick one primary term.
+1. Client: one outstanding transaction per endpoint (proposal); retry policy; default timeouts.
+2. Gateway policies: queue size, 0A/0B rules, broadcast via UI 0, cached answers.
+3. 32-bit and float helpers with selectable word order, or documentation only.
