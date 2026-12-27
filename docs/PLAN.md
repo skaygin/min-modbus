@@ -8,9 +8,11 @@ waits for. It is updated when a step is finished or the order changes.
 
 - Decided and written down: scope, platforms, transports, function codes, the table design, the
   test client, the change and release process.
-- Written: the register map (entries, handlers, the lookup of one address) and the request
-  code (a request PDU in, the response PDU out), with tests on the desktop. Not written: the
-  endpoints, so nothing reads a frame yet.
+- Written: the register map (entries, handlers, the lookup of one address), the request code
+  (a request PDU in, the response PDU out) and the ASCII endpoint, with tests on the desktop.
+  Not written: the RTU and TCP endpoints.
+- Not run on a board: all of it. Not tested against a client that is not our own code: all of
+  it.
 - Not run: any Modbus code. The table design was chosen by building measuring code for an Uno
   and reading its sizes; that code has not answered a request and is not the start of the
   library. The desktop tests run (`pio test -e native`), with nothing of the library to test
@@ -49,8 +51,11 @@ In small branches, each with its unit tests:
 2. Done, not yet run on a board: the request code: reading and writing bits and words, the
    exception codes, the write check. Its tests use the examples of the specification. On a
    board they run on a Mega; an Uno has too little RAM for the test device.
-3. The ASCII endpoint: frame reading, LRC, the address, broadcast.
-4. Function 43/14, Read Device Identification, as an optional part.
+3. Done, not yet run on a board: the ASCII endpoint (`ModbusAscii`): frame reading, LRC, the
+   address, broadcast.
+4. Next: the pymodbus tests against a desktop program that serves a map over a TCP socket,
+   and the footprint sketches with their baseline.
+5. Function 43/14, Read Device Identification, as an optional part.
 
 With them, as each becomes possible: the footprint sketches and their baseline, the AVR and
 ESP32 build jobs in CI, the first example.

@@ -16,5 +16,6 @@
 #include "modbus/ModbusCommon.h"
 #include "modbus/ModbusMap.h"
 #include "modbus/ModbusRequest.h"
+#include "modbus/ModbusAscii.h"
 
 #endif //MINMODBUS_H

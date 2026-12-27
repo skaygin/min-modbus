@@ -6,9 +6,10 @@
 // The tests of the register map, the same as on the desktop: there the flash, the RAM and the
 // EEPROM are stand-ins, here they are real. EEPROM bytes 16 to 23 are written and put back.
 //
-// The tests of the request code run here too where the RAM allows it. They need about 2.5 KB
-// (a device with 2000 coils and 125 registers, and the requests themselves), which a Mega has
-// and an Uno has not; an Uno runs the map tests only.
+// The tests of the request code and of the ASCII endpoint run here too where the RAM allows
+// it. They need about 6.5 KB (a device with 2000 coils and 125 registers, the requests, and test
+// streams that hold the longest frame), which a Mega has and an Uno has not; an Uno runs the
+// map tests only.
 #include <Arduino.h>
 #include <unity.h>
 #include <MinModbus.h>
@@ -16,6 +17,7 @@
 #if !defined(__AVR__) || RAMEND >= 0x1FFF
 #define BOARD_REQUEST_TESTS 1
 #include "../RequestTests.h"
+#include "../AsciiTests.h"
 #endif
 
 void setUp(void) {}
@@ -28,6 +30,7 @@ void setup()
     run_map_tests();
 #ifdef BOARD_REQUEST_TESTS
     run_request_tests();
+    run_ascii_tests();
 #endif
     UNITY_END();
 }

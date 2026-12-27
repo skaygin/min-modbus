@@ -15,4 +15,7 @@ Nothing is released yet. The manifests say 0.0.0 until the first release.
   `MODBUS_EEPROM_WORDS`, `MODBUS_FUNCTION` and others) with a handler behind each entry.
 - The request code for function codes 01 to 06, 15 and 16: a `ModbusMap` names the four tables
   of a device, and a table brings only the code it needs. A write of several items is checked
-  as a whole before anything is written. There is no endpoint yet, so nothing reads a frame.
+  as a whole before anything is written.
+- `ModbusAscii`: a Modbus ASCII server on a `Stream`, with the unit address, broadcast for
+  function codes 05, 06, 15 and 16, and `MODBUS_FRAME_SIZE` for the size of its buffer. Not yet
+  run on a board.

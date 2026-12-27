@@ -7,14 +7,17 @@ What is here:
   So far the register map, and that the desktop build itself works.
 - `native/`: the small part of the Arduino API that the desktop tests are built with, taken
   from MinShell. See [native/README.md](native/README.md).
-- `TesterStream.h`: a `Stream` for tests, which the code under test reads from and writes to.
+- `TesterStream.h`: a `Stream` for tests, which the code under test reads from and writes to,
+  with room for the longest ASCII frame.
 
 - `MapTests.h`: the tests of the register map, run by both `test_unit/` and `test_board/`.
 - `RequestTests.h`: the tests of the request code, with the request and response examples of
   the specification. Run by `test_unit/`, and by `test_board/` on a Mega.
+- `AsciiTests.h`: the tests of the ASCII endpoint: characters in, characters out. Run by
+  `test_unit/`, and by `test_board/` on a Mega.
 - `test_board/`: tests on a board, `pio test -e uno` or `-e mega`. The map tests, because flash,
   RAM and EEPROM are stand-ins on the desktop; EEPROM bytes 16 to 23 are written and put back.
-  The request tests need about 2.5 KB of RAM and are left out on an Uno.
+  The request and ASCII tests need about 6.5 KB of RAM and are left out on an Uno.
 
 Planned, each with the code that needs it:
 

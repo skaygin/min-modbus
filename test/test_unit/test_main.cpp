@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2016-2026 Serkan KAYGIN
 //
-// Desktop unit tests: pio test -e native. The register map (../MapTests.h, also run on a
-// board), and that the desktop build itself works: the version macros, and a Stream made for
-// tests that carries bytes both ways.
+// Desktop unit tests: pio test -e native. The register map, the request code and the ASCII
+// endpoint (../MapTests.h, ../RequestTests.h, ../AsciiTests.h, also run on a board), and that
+// the desktop build itself works: the version macros, and the Stream made for tests.
 #include <Arduino.h>
 #include <unity.h>
 #include <stdio.h>
@@ -11,6 +11,7 @@
 #include "../TesterStream.h"
 #include "../MapTests.h"
 #include "../RequestTests.h"
+#include "../AsciiTests.h"
 
 TesterStream tester;
 
@@ -31,7 +32,8 @@ void test_tester_stream(void)
     TEST_ASSERT_EQUAL_INT(0, tester.available());
     TEST_ASSERT_EQUAL_INT(-1, tester.read());
     // what the test puts in is read in order; text in F() is read from "flash"
-    tester.input(F(":01"));
+    tester.input(F(":0"));
+    tester.input("1");
     TEST_ASSERT_EQUAL_INT(':', tester.peek());
     TEST_ASSERT_EQUAL_INT(':', tester.read());
     TEST_ASSERT_EQUAL_INT('0', tester.read());
@@ -41,6 +43,7 @@ void test_tester_stream(void)
     tester.write('A');
     tester.print(0x1F, HEX);
     tester.print(F("\r\n"));
+    TEST_ASSERT_EQUAL_UINT16(5, tester.responseLength());
     TEST_ASSERT_EQUAL_STRING("A1F\r\n", tester.response());
     TEST_ASSERT_EQUAL_STRING("", tester.response());
 }
@@ -52,6 +55,7 @@ int main()
     RUN_TEST(test_tester_stream);
     run_map_tests();
     run_request_tests();
+    run_ascii_tests();
     UNITY_END();
 
     return 0;
