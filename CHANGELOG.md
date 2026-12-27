@@ -18,4 +18,4 @@ Nothing is released yet. The manifests say 0.0.0 until the first release.
   as a whole before anything is written.
 - `ModbusAscii`: a Modbus ASCII server on a `Stream`, with the unit address, broadcast for
   function codes 05, 06, 15 and 16, and `MODBUS_FRAME_SIZE` for the size of its buffer. Not yet
-  run on a board.
+  run over the serial port of a board.

@@ -13,7 +13,10 @@ waits for. It is updated when a step is finished or the order changes.
   Not written: the RTU and TCP endpoints.
 - Tested against a client that is not our own code: the request code and the ASCII endpoint,
   on the desktop, with pymodbus 3.17.0 over a TCP socket.
-- Not run on a board: all of it.
+- Run on a board: the on-board tests (`test/test_board/`) on an Arduino Mega 2560, 2026-12-27,
+  32 of 32 passed: the map on real flash, RAM and EEPROM, the request code and the ASCII
+  endpoint on a test stream.
+- Not run on a board: the on-board tests on an Uno, and any Modbus frame over a serial port.
 - Measured: the footprint sketches (`test/footprint/`). On an Uno an ASCII server costs 1392
   bytes of flash over a serial echo with one entry of holding registers, 3024 with all four
   tables and every kind of entry, and 1128 for a device that is only read; 263 bytes of RAM
@@ -49,13 +52,13 @@ README will later show. Measuring code only; it does not go into the package.
 
 In small branches, each with its unit tests:
 
-1. Done, not yet run on a board: the map: entries, the handlers for flash, RAM and EEPROM, the
+1. Done, run on a Mega: the map: entries, the handlers for flash, RAM and EEPROM, the
    lookup of one address. `pio test -e uno` (or `-e mega`) runs its tests on a board.
-2. Done, not yet run on a board: the request code: reading and writing bits and words, the
+2. Done, run on a Mega: the request code: reading and writing bits and words, the
    exception codes, the write check. Its tests use the examples of the specification. On a
    board they run on a Mega; an Uno has too little RAM for the test device.
-3. Done, not yet run on a board: the ASCII endpoint (`ModbusAscii`): frame reading, LRC, the
-   address, broadcast.
+3. Done, run on a Mega with a test stream, not yet over a serial port: the ASCII endpoint
+   (`ModbusAscii`): frame reading, LRC, the address, broadcast.
 4. Done, built and not run: the footprint sketches (`test/footprint/`), the five maps of the
    reference device as ASCII servers, with a baseline that CI compares.
 5. Done: the pymodbus tests (`test/pymodbus/`) against a desktop program that serves a map
