@@ -13,10 +13,10 @@ waits for. It is updated when a step is finished or the order changes.
   Not written: the RTU and TCP endpoints.
 - Not run on a board: all of it. Not tested against a client that is not our own code: all of
   it.
-- Not run: any Modbus code. The table design was chosen by building measuring code for an Uno
-  and reading its sizes; that code has not answered a request and is not the start of the
-  library. The desktop tests run (`pio test -e native`), with nothing of the library to test
-  yet.
+- Measured: the footprint sketches (`test/footprint/`). On an Uno an ASCII server costs 1392
+  bytes of flash over a serial echo with one entry of holding registers, 3024 with all four
+  tables and every kind of entry, and 1128 for a device that is only read; 263 bytes of RAM
+  for the endpoint, none for the map.
 
 ## Steps
 
@@ -26,7 +26,10 @@ Done on 2026-12-27; built, not run on a board. With the chosen table design the 
 is the smallest at each of the five maps of the reference device, by 1190 to 2154 bytes of
 flash on an Uno against the smallest of the three. The three libraries are RTU and the
 measuring code is ASCII, so the figures are not like for like until the RTU endpoint exists;
-they are measured again with the footprint sketches before the README shows any.
+they are measured again with the footprint sketches before the README shows any. The library
+itself, measured with the footprint sketches, is 120 to 224 bytes larger than the measuring
+code was (an endpoint object in place of one static endpoint, and the cases the tests asked
+for), so the distance to the three is 966 to 1950 bytes, still ASCII against RTU.
 
 The reference device of the table measurements, built for an Uno with three existing libraries:
 CMB27/ModbusRTUSlave, yaacov/ArduinoModbusSlave and nanoMODBUS. The aim is to know where the
@@ -53,12 +56,12 @@ In small branches, each with its unit tests:
    board they run on a Mega; an Uno has too little RAM for the test device.
 3. Done, not yet run on a board: the ASCII endpoint (`ModbusAscii`): frame reading, LRC, the
    address, broadcast.
-4. Next: the pymodbus tests against a desktop program that serves a map over a TCP socket,
-   and the footprint sketches with their baseline.
-5. Function 43/14, Read Device Identification, as an optional part.
+4. Done, built and not run: the footprint sketches (`test/footprint/`), the five maps of the
+   reference device as ASCII servers, with a baseline that CI compares.
+5. Next: the pymodbus tests against a desktop program that serves a map over a TCP socket.
+6. Function 43/14, Read Device Identification, as an optional part.
 
-With them, as each becomes possible: the footprint sketches and their baseline, the AVR and
-ESP32 build jobs in CI, the first example.
+With them, as each becomes possible: the ESP32 build job in CI, the first example.
 
 ### 4. Boards
 
