@@ -361,3 +361,28 @@ is chosen. A sketch with one mode does not link the other framing.
   calls of `poll()`. Endpoints on two ports that are both served need a buffer each.
 - One class with a mode switch, the shape of the 2016 code, was the alternative. It links both
   framings into every sketch and was not taken.
+
+## The RTU endpoint
+
+Decided with the endpoint (2026-12-27):
+
+- The class is `ModbusRtu`, shaped like `ModbusAscii`:
+  `ModbusRtu modbus(Serial, deviceMap, 1, frame, MODBUS_RTU_SILENCE(9600));` and
+  `modbus.poll()` in `loop()`. It takes 17 bytes of RAM on AVR beside the frame buffer.
+- The silence that ends a frame is an argument in microseconds, and `MODBUS_RTU_SILENCE(baud)`
+  works it out: 3.5 characters of 11 bits, and the fixed 1750 microseconds above 19200 baud.
+  A `Stream` does not know its baud rate. With a constant baud rate the compiler does the
+  division; passing the baud rate itself would link a 32-bit division into every sketch.
+  `setSilence()` changes it, for a device that keeps its baud rate in EEPROM.
+- A frame is complete at the first `poll()` that finds nothing to read and the silence over,
+  counted from the `poll()` that read the last byte. `loop()` therefore has to come round more
+  often than the silence lasts while a frame arrives. A longer silence than the specification's
+  may be given where bytes arrive in bursts.
+- The CRC is computed bit by bit, without the specification's two tables of 256 bytes: flash
+  comes before speed. A frame is checked by running the CRC over all of it, its own CRC
+  included, which gives 0 for a good frame.
+- The time of the last byte is kept as 32-bit `micros()`. A 16-bit time would save 4 bytes of
+  RAM and could miss the end of a frame when `loop()` is slow.
+- No wait of 3.5 characters at start-up and none before the answer: the answer follows the
+  silence that ended the request.
+- The RS-485 direction pin is not part of this endpoint yet; it is measured and added apart.

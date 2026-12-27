@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2016-2026 Serkan KAYGIN
 //
-// Desktop unit tests: pio test -e native. The register map, the request code and the ASCII
-// endpoint (../MapTests.h, ../RequestTests.h, ../AsciiTests.h, also run on a board), and that
+// Desktop unit tests: pio test -e native. The register map, the request code and the ASCII and
+// RTU endpoints (../MapTests.h, ../RequestTests.h, ../AsciiTests.h, ../RtuTests.h, also run on
+// a board), and that
 // the desktop build itself works: the version macros, and the Stream made for tests.
 #include <Arduino.h>
 #include <unity.h>
@@ -12,6 +13,7 @@
 #include "../MapTests.h"
 #include "../RequestTests.h"
 #include "../AsciiTests.h"
+#include "../RtuTests.h"
 
 TesterStream tester;
 
@@ -56,6 +58,7 @@ int main()
     run_map_tests();
     run_request_tests();
     run_ascii_tests();
+    run_rtu_tests();
     UNITY_END();
 
     return 0;

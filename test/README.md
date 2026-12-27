@@ -15,6 +15,8 @@ What is here:
   the specification. Run by `test_unit/`, and by `test_board/` on a Mega.
 - `AsciiTests.h`: the tests of the ASCII endpoint: characters in, characters out. Run by
   `test_unit/`, and by `test_board/` on a Mega.
+- `RtuTests.h`: the tests of the RTU endpoint: bytes in, time passes, bytes out. On the
+  desktop the tests stop the clock and move it; on a Mega `delay()` waits.
 - `test_board/`: tests on a board, `pio test -e uno` or `-e mega`. The map tests, because flash,
   RAM and EEPROM are stand-ins on the desktop; EEPROM bytes 16 to 23 are written and put back.
   The request and ASCII tests need about 6.5 KB of RAM and are left out on an Uno.
