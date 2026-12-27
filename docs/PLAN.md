@@ -11,8 +11,9 @@ waits for. It is updated when a step is finished or the order changes.
 - Written: the register map (entries, handlers, the lookup of one address), the request code
   (a request PDU in, the response PDU out) and the ASCII endpoint, with tests on the desktop.
   Not written: the RTU and TCP endpoints.
-- Not run on a board: all of it. Not tested against a client that is not our own code: all of
-  it.
+- Tested against a client that is not our own code: the request code and the ASCII endpoint,
+  on the desktop, with pymodbus 3.17.0 over a TCP socket.
+- Not run on a board: all of it.
 - Measured: the footprint sketches (`test/footprint/`). On an Uno an ASCII server costs 1392
   bytes of flash over a serial echo with one entry of holding registers, 3024 with all four
   tables and every kind of entry, and 1128 for a device that is only read; 263 bytes of RAM
@@ -40,10 +41,9 @@ README will later show. Measuring code only; it does not go into the package.
 
 - Done: the desktop test shim, a small stand-in for the Arduino core taken from MinShell, so
   that everything that needs no hardware is tested on a desktop and in CI.
-- The pymodbus tests: the desktop build answers requests from pymodbus at a fixed version, over
-  a TCP socket carrying ASCII frames at first. Damaged frames are written by the tests
-  themselves. They are written with the ASCII endpoint (step 3), the first code that answers a
-  request.
+- Done: the pymodbus tests: the desktop build answers requests from pymodbus at a fixed
+  version, over a TCP socket carrying ASCII frames at first. Damaged frames are written by the
+  tests themselves.
 
 ### 3. The library, ASCII first
 
@@ -58,7 +58,8 @@ In small branches, each with its unit tests:
    address, broadcast.
 4. Done, built and not run: the footprint sketches (`test/footprint/`), the five maps of the
    reference device as ASCII servers, with a baseline that CI compares.
-5. Next: the pymodbus tests against a desktop program that serves a map over a TCP socket.
+5. Done: the pymodbus tests (`test/pymodbus/`) against a desktop program that serves a map
+   over a TCP socket (`test/server/`), with raw frames for what pymodbus cannot send.
 6. Function 43/14, Read Device Identification, as an optional part.
 
 With them, as each becomes possible: the ESP32 build job in CI, the first example.

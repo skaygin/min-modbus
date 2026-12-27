@@ -200,7 +200,16 @@ which lets the desktop build be tested without a serial port. Its interface chan
 minor releases, so the tests name one exact version. It has no way to send a damaged frame, so
 the tests that need one (a wrong checksum, a frame cut short, the silence after a broadcast)
 write the bytes themselves and compare the bytes that come back. This was taken from the
-documentation and source of pymodbus 3.17.0; it has not been run yet.
+documentation and source of pymodbus 3.17.0.
+
+Done on 2026-12-27 with pymodbus 3.17.0, which needs Python 3.11 or later:
+
+- The version is fixed in `test/pymodbus/requirements.txt`. The tests are written for the
+  standard library's `unittest`, so pymodbus is the only package they need.
+- The server is a desktop program in `test/server/`, the `server` environment of
+  `platformio.ini`: the library and the desktop stand-in, with the endpoint on a TCP connection
+  (Winsock on Windows, POSIX sockets elsewhere). It listens on 127.0.0.1 only.
+- CI runs the tests on Linux. They say nothing about a serial port or a board.
 
 ## Changes reach `main` as MinShell's do
 

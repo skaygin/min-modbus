@@ -57,9 +57,9 @@ This is a spare-time project, so an answer can take a while.
 ## Building and testing it yourself
 
 The repository is a [PlatformIO](https://platformio.org/) project. `pio test -e native` runs the
-unit tests on a desktop computer; it needs a C++ compiler (`g++`) on the PATH. The library is
-being written, so there is little to test yet: `test/README.md` says what is there and what is
-planned.
+unit tests on a desktop computer; it needs a C++ compiler (`g++`) on the PATH. The tests with
+pymodbus, a Modbus client that is not our own code, are described in `test/pymodbus/README.md`.
+The library is being written: `test/README.md` says what is there and what is planned.
 
 ## How AI assistance is used
 

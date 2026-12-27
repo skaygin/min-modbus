@@ -1,6 +1,6 @@
 # Checks every pull request to main: that the version is the same in all the places that hold
-# it, the unit tests on Linux, that the library and the on-board test compile for Uno and
-# Mega, and the footprint size check. The other jobs follow MinShell's workflow and are added
+# it, the unit tests on Linux, the tests with pymodbus against the desktop server, that the
+# library and the on-board test compile for Uno and Mega, and the footprint size check. The other jobs follow MinShell's workflow and are added
 # as what they check comes into being:
 #   - the ESP32 build and the example builds: with the ESP32 work and the examples;
 #   - arduino-lint (strict, library-manager: submit, then update once the library is in the
@@ -68,6 +68,27 @@ jobs:
         env:
           PLATFORMIO_BUILD_SRC_FLAGS: ${{ env.WARNINGS_AS_ERRORS }}
         run: pio test -e native
+
+  # the library on the desktop, answering pymodbus over a TCP socket (test/pymodbus/README.md)
+  pymodbus:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.platformio
+          key: pio-native-${{ hashFiles('platformio.ini') }}
+      - name: Install PlatformIO and pymodbus
+        run: pip install "platformio==${PLATFORMIO_VERSION}" -r test/pymodbus/requirements.txt
+      - name: Build the desktop server (warnings are errors)
+        env:
+          PLATFORMIO_BUILD_SRC_FLAGS: ${{ env.WARNINGS_AS_ERRORS }}
+        run: pio run -e server
+      - name: Tests with pymodbus and with raw frames
+        run: python -m unittest discover -s test/pymodbus -v
 
   avr:
     runs-on: ubuntu-latest

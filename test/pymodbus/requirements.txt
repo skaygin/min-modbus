@@ -1,0 +1,4 @@
+# The Modbus client that drives the tests: fixed, because its interface changes between
+# versions. Needs Python 3.11 or later. To move it: change the number, run the tests, read
+# what failed against the release notes.
+pymodbus==3.17.0

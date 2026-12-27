@@ -21,9 +21,11 @@ What is here:
 - `footprint/`: flash and RAM sketches for Uno and Mega, with a baseline that CI compares. See
   [footprint/README.md](footprint/README.md).
 
+- `server/` and `pymodbus/`: a desktop program that serves a map over a TCP socket with ASCII
+  framing, and the tests that drive it with pymodbus, a Modbus client that is not our own code,
+  at a fixed version. Damaged frames, which pymodbus cannot send, are written by the tests
+  themselves. See [pymodbus/README.md](pymodbus/README.md).
+
 Planned, each with the code that needs it:
 
-- A Modbus client that is not our own code, pymodbus at a fixed version, driving the desktop
-  build and boards, so the library is not tested only against its own idea of the protocol.
-  Damaged frames, which pymodbus cannot send, are written by the tests themselves. These tests
-  come with the ASCII endpoint, the first code that answers a request.
+- The same client driving a board over its serial port.
