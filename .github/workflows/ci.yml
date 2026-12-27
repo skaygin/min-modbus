@@ -1,8 +1,10 @@
 # Checks every pull request to main: that the version is the same in all the places that hold
 # it, the unit tests on Linux, the tests with pymodbus against the desktop server, that the
-# library and the on-board test compile for Uno and Mega, and the footprint size check. The other jobs follow MinShell's workflow and are added
-# as what they check comes into being:
-#   - the ESP32 build and the example builds: with the ESP32 work and the examples;
+# library and the on-board test compile for Uno, Mega and a classic ESP32, and the footprint
+# size check. The other jobs follow MinShell's workflow and are added as what they check comes
+# into being:
+#   - the example builds, and the other ESP32 boards and cores (esp32-all.yml): with the
+#     examples;
 #   - arduino-lint (strict, library-manager: submit, then update once the library is in the
 #     Arduino index): when legacy/ is removed and the repository is public. Until then it fails
 #     on the sketch in legacy/examples (rule LD003) and on the url in library.properties, which
@@ -115,3 +117,23 @@ jobs:
         run: pio run -d test/footprint
       - name: Footprint sizes against baseline.csv
         run: python test/footprint/sizes.py
+
+  # Classic ESP32, Arduino-ESP32 core 3. The check is weaker than on AVR: the platform's own
+  # flags stop several warnings from failing the build.
+  esp32:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.platformio
+          key: pio-esp32-core3-${{ hashFiles('platformio.ini') }}
+      - name: Install PlatformIO
+        run: pip install "platformio==${PLATFORMIO_VERSION}"
+      - name: Library and on-board test (ESP32, core 3; built, not run; warnings are errors)
+        env:
+          PLATFORMIO_BUILD_SRC_FLAGS: ${{ env.WARNINGS_AS_ERRORS }}
+        run: pio test -e esp32dev --without-uploading --without-testing
