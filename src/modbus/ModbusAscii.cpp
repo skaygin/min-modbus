@@ -2,8 +2,7 @@
 // Copyright (c) 2016-2026 Serkan KAYGIN
 #include "ModbusAscii.h"
 
-// Framing after "MODBUS over Serial Line" V1.02, section 2.5.2
-// (docs/reference/20-serial-line.md, section 4).
+// Framing after "MODBUS over Serial Line" V1.02, section 2.5.2.
 
 enum
 {

@@ -305,7 +305,7 @@ void test_rtu_clock_wraps(void)
 
 void test_rtu_silence_for_a_baud_rate(void)
 {
-    // 3.5 characters of 11 bits, rounded up (docs/reference/20-serial-line.md, section 3)
+    // 3.5 characters of 11 bits, rounded up (Serial Line V1.02, section 2.5.1)
     TEST_ASSERT_EQUAL_UINT32(4011, MODBUS_RTU_SILENCE(9600));
     TEST_ASSERT_EQUAL_UINT32(2006, MODBUS_RTU_SILENCE(19200));
     TEST_ASSERT_EQUAL_UINT32(32084, MODBUS_RTU_SILENCE(1200));

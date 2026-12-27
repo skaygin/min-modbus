@@ -2,8 +2,7 @@
 
 Over a TCP socket, in ASCII and in RTU framing: the same tests for both. With MINMODBUS_PORT
 set (harness.py) they run once, over that serial port, against a board. What is expected comes from the Modbus Application
-Protocol V1.1b3 as distilled in docs/reference/10-application-protocol.md (the sections named
-below are that file's), and from the header comments of the library for what the specification
+Protocol V1.1b3 (the sections named below are its), and from the header comments of the library for what the specification
 leaves to the device. The device is described in test/server/main.cpp.
 """
 
@@ -79,17 +78,17 @@ class ClientCases:
     # ---- registers -----------------------------------------------------------------------
 
     def test_write_and_read_holding_registers(self):
-        # function codes 16 and 03 (sections FC 16, FC 03)
+        # function codes 16 and 03 (sections 6.12 and 6.3)
         self.ok(self.client.write_registers(0x0200, [0x0001, 0xABCD, 0xFFFF, 0x8000]))
         self.assertEqual([0x0001, 0xABCD, 0xFFFF, 0x8000], self.holding(0x0200, 4))
         # a read may begin inside an entry
         self.assertEqual([0xABCD, 0xFFFF], self.holding(0x0201, 2))
-        # function code 06 (section FC 06)
+        # function code 06 (section 6.6)
         self.ok(self.client.write_register(0x0202, 0x1234))
         self.assertEqual([0x0001, 0xABCD, 0x1234, 0x8000], self.holding(0x0200, 4))
 
     def test_read_input_registers(self):
-        # function code 04 (section FC 04): constants in flash
+        # function code 04 (section 6.4): constants in flash
         response = self.ok(self.client.read_input_registers(0x0000, count=3))
         self.assertEqual([0x1234, 0x0001, 0x0100], list(response.registers))
         # the input registers at 0x0100 are the variables of holding 0x0200
@@ -140,14 +139,14 @@ class ClientCases:
     # ---- bits ----------------------------------------------------------------------------
 
     def test_write_and_read_coils(self):
-        # function code 15 (section FC 15), 01 (FC 01) and 02 (FC 02)
+        # function code 15 (section 6.11), 01 (6.1) and 02 (6.2)
         pattern = [True, False, True, True, False, False, True, False]
         self.ok(self.client.write_coils(0x0000, pattern))
         self.assertEqual(pattern, self.coils(0x0000, 8))
         self.assertEqual(pattern[2:5], self.coils(0x0002, 3))
         response = self.ok(self.client.read_discrete_inputs(0x0000, count=8))
         self.assertEqual(pattern, list(response.bits[:8]))
-        # function code 05 (section FC 05)
+        # function code 05 (section 6.5)
         self.ok(self.client.write_coil(0x0001, True))
         self.ok(self.client.write_coil(0x0000, False))
         self.assertEqual([False, True] + pattern[2:], self.coils(0x0000, 8))
@@ -189,7 +188,7 @@ class ClientCases:
         response = self.ok(self.client.read_discrete_inputs(0x1000, count=2000))
         self.assertEqual(pattern, list(response.bits[:2000]))
 
-    # ---- exceptions (section 4) ------------------------------------------------------------
+    # ---- exceptions (section 7) ------------------------------------------------------------
 
     def test_illegal_function(self):
         # function codes that are not built: 07 and 22

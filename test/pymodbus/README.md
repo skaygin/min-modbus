@@ -19,7 +19,7 @@ so that the library is not tested only against its own idea of the protocol.
 - `test/device/` is the same device as a sketch for a Mega or a classic ESP32, for the tests on
   a board below.
 
-What is expected is taken from the specifications as distilled in `docs/reference/`, and each
+What is expected is taken from the Modbus specifications, and each
 test names the place.
 
 ## Use

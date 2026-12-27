@@ -2,9 +2,8 @@
 a correct client does not make.
 
 The frames are written here, character by character (harness.py). What is expected comes from
-"MODBUS over Serial Line" V1.02, section 2.5.2, and the Application Protocol V1.1b3, as
-distilled in docs/reference/20-serial-line.md (section 4, ASCII mode; section 1, addresses and
-broadcast) and docs/reference/10-application-protocol.md, and from the header of
+"MODBUS over Serial Line" V1.02 (section 2.5.2, ASCII mode; sections 2.1 and 2.2, addresses
+and broadcast) and the Application Protocol V1.1b3, and from the header of
 src/modbus/ModbusAscii.h where the device decides.
 
 The LRCs in the literal frames were worked out by hand: the two's complement of the sum of the
@@ -114,7 +113,7 @@ class FrameTests(unittest.TestCase):
         body = bytes([0x10, 0x40, 0x00, 0x00, 0x7B, 0xF6]) + bytes(246)
         self.assertEqual(bytes([0x10, 0x40, 0x00, 0x00, 0x7B]), self.line.request(body))
 
-    # ---- addresses (20-serial-line.md, section 1) ---------------------------------------------
+    # ---- addresses (Serial Line V1.02, 2.1 and 2.2) ------------------------------------------
 
     def test_other_addresses(self):
         for unit in (2, 0x11, 247, 248, 255):
