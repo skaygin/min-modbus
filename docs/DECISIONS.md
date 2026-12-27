@@ -201,3 +201,12 @@ minor releases, so the tests name one exact version. It has no way to send a dam
 the tests that need one (a wrong checksum, a frame cut short, the silence after a broadcast)
 write the bytes themselves and compare the bytes that come back. This was taken from the
 documentation and source of pymodbus 3.17.0; it has not been run yet.
+
+## Changes reach `main` as MinShell's do
+
+The process is the same as in MinShell: one topic per branch, named `type/slug` (`feat/`, `fix/`,
+`chore/`, `docs/`, `test/`); a pull request to `main` that CI has checked; a squash merge, so
+that `main` has one commit for each topic. From the day the repository is public, every change
+goes this way, the maintainer's own included. Versions, the changelog and releases follow
+[VERSIONS.md](VERSIONS.md) and [RELEASING.md](RELEASING.md), which are MinShell's adapted. Where
+the two repositories still differ in process, the difference is removed and not kept.

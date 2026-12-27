@@ -1,5 +1,7 @@
 # MODBUS Application Protocol Specification V1.1a - implementer's reference
 
+These are our notes on the MODBUS Application Protocol Specification, published by the Modbus Organization (modbus.org). It belongs to its publisher and is not included in this repository. Short passages are quoted and marked as quotations; everything else is in our own words.
+
 Source: `.work/standards/text/Modbus_Application_Protocol_V1_1a.txt` (Modbus-IDA, June 4, 2004, 51 pages, plain text converted from PDF). Read in full.
 
 Conventions in this file:

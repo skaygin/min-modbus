@@ -1,5 +1,7 @@
 # 70 - MODBUS/TCP Security (mbaps) summary
 
+These are our notes on the MODBUS/TCP Security specification, published by the Modbus Organization (modbus.org). It belongs to its publisher and is not included in this repository. Short passages are quoted and marked as quotations; everything else is in our own words.
+
 Source: `.work/standards/text/modbussecurityprotocol.txt`, MB-TCP-Security-v36, 2021-07-30 (20 pages, 1374 lines).
 Facts below are from the text; section numbers are the spec's own (Section 5 = Introduction ... Section 11 = Appendix A). Section 10.x are the TLS requirement subsections. Items under "MinModbus notes" are my own and labelled as such.
 

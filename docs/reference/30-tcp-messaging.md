@@ -1,5 +1,7 @@
 # MODBUS Messaging on TCP/IP Implementation Guide V1.0a - implementer's reference
 
+These are our notes on the MODBUS Messaging on TCP/IP Implementation Guide, published by the Modbus Organization (modbus.org). It belongs to its publisher and is not included in this repository. Short passages are quoted and marked as quotations; everything else is in our own words.
+
 Source: `.work/standards/text/Modbus_Messaging_Implementation_Guide_V1_0a.txt` (Modbus-IDA, June 4, 2004, 46 pages). Section numbers below are the guide's own. "Fact" sections cite the source; section 9 is MinModbus notes (not from the source); section 10 lists ambiguities.
 
 Normative wording is quoted as the source uses it (shall / must / should / may / recommended / advised). Where the source only describes, it is marked "(descriptive)". The guide is itself largely informative: its sections 5.x are explicitly an example ("Informative Note: The messaging service implementation is the responsibility of the User", 5).
@@ -70,7 +72,7 @@ Length 0x0006 = unit id (1) + FC (1) + 2 + 2, consistent with the Length definit
 - Remark: "The value 0 is also accepted to communicate directly to a MODBUS/TCP device."
 
 ### 2.3 Gateway to serial line (4.4.1.2, 4.4.1.3)
-- If the server is on a MODBUS/MODBUS+ serial sub-network reached via bridge/gateway, "the MODBUS Unit identifier is necessary to identify the slave device connected on the sub-network behind the bridge or the gateway. The destination IP address identifies the bridge itself and the bridge uses the MODBUS Unit identifier to forward the request to the right slave device." The Unit Identifier carries the MODBUS slave address of the remote device.
+- If the server is on a MODBUS/MODBUS+ serial sub-network reached via bridge/gateway, the Unit Identifier is needed to name the slave on the sub-network behind the bridge or gateway: the destination IP address identifies only the bridge, which uses the Unit Identifier to pass the request to the right slave. The Unit Identifier carries the MODBUS slave address of the remote device.
 - In responses via a gateway, "the Unit Identifier (value != 0xFF) identifies the remote MODBUS server which has originally sent the response." (4.4.1.3)
 - A gateway receiving a request with a non-significant unit id (0xFF) "will simply discard the MODBUS PDU" (4.4.1.2, rationale text). The guide does not give a complete mapping table for gateway behaviour.
 
@@ -247,16 +249,16 @@ Figure 16 shows "[Error on MB PDU] -> MB Transaction refused" after parsing the 
 ### 6.4 Exception codes listed (4.4.2.5)
 The table is column-scrambled by conversion. Reconstructed by code order (names and comment strings are in the source; assignment is by sequence):
 
-| Code | Name (source) | Comment (source) |
+| Code | Name (source) | Meaning (in our words) |
 |---|---|---|
-| 01 | Illegal Function Code | "The function code is unknown by the server" |
-| 02 | Illegal Data Address | "Dependant on the request" |
-| 03 | Illegal Data Value | "Dependant on the request" |
-| 04 | Server Failure | "The server failed during the execution" |
-| 05 | Acknowledge | "The server accepted the service invocation but the service requires a relatively long time to execute. The server therefore returns only an acknowledgement of the service invocation receipt." |
-| 06 | Server Busy | "The server was unable to accept the MB Request PDU. The client application has the responsibility of deciding if and when to re-send the request." |
-| 0A | Gateway problem | "Gateway paths not available." |
-| 0B | Gateway problem | "The targeted device failed to respond. The gateway generates this exception" |
+| 01 | Illegal Function Code | The server does not know the function code. |
+| 02 | Illegal Data Address | Depends on the request. |
+| 03 | Illegal Data Value | Depends on the request. |
+| 04 | Server Failure | The server failed while executing the request. |
+| 05 | Acknowledge | The request is accepted but takes a long time, so the server confirms only that it received it. |
+| 06 | Server Busy | The server could not accept the request. Whether and when to send it again is for the client application to decide. |
+| 0A | Gateway problem | No gateway path is available. |
+| 0B | Gateway problem | The target device did not answer; the gateway produces this exception. |
 
 Pairing of 0A/0B comment strings follows the list order in the source; the two "Gateway problem" names and the two comments are the only items there, so 0A = paths not available, 0B = target failed to respond (consistent with the sequence; the source row alignment is damaged).
 

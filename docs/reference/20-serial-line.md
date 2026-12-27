@@ -1,5 +1,7 @@
 # Modbus over Serial Line V1.0 - implementer's reference for MinModbus
 
+These are our notes on the MODBUS over Serial Line specification, published by the Modbus Organization (modbus.org). It belongs to its publisher and is not included in this repository. Short passages are quoted and marked as quotations; everything else is in our own words.
+
 Source: `.work/standards/text/Modbus_over_serial_line_V1.txt` ("MODBUS over serial line specification and implementation guide V1.0", modbus.org, 12/02/02, 44 pages). All section numbers below are the source's own. Part 8 is the only part that is not from the source. Source line numbers are given as `L<n>` where useful for checking.
 
 Normative words follow source section 1.3: MUST/REQUIRED = mandatory; SHOULD/RECOMMENDED = desired, may be ignored with understanding of the implications; MAY/OPTIONAL = truly optional. The source says these words are underlined in the original, but the underlining is lost in the text conversion, so the strength of a sentence is taken from its wording only. Lower-case "must/should" in the source is quoted as written.
@@ -65,7 +67,7 @@ Notes from 2.4.1 text:
 - On reply receipt the master checks the reply before processing it. Failures: reply from an unexpected slave (time-out kept running), or "an error in the received frame" (a retry may be performed).
 - On time-out: error, back to Idle "enabling a retry of the request". The maximum number of retries depends on the master set-up.
 - Broadcast: no reply, but a Turnaround delay is respected so slaves can process the request before the next one is sent.
-- "In unicast the Response time out must be set long enough for any slave to process the request and return the response, in broadcast the Turnaround delay must be long enough for any slave to process only the request and be able to receive a new one. Therefore the Turnaround delay should be shorter than the Response time-out."
+- In unicast the Response time-out must be long enough for any slave to process the request and send its response. In broadcast the Turnaround delay only has to cover processing the request and being ready for the next one. So the Turnaround delay "should be shorter than the Response time-out."
 - **Typical values (text, not requirements): Response time-out 1 s to several seconds at 9600 bps; Turnaround delay 100 ms to 200 ms.**
 - Frame error = (1) parity checking on each character; (2) redundancy check (CRC/LRC) on the whole frame (see 2.6).
 - The diagram is "intentionally very simple": it ignores line access, framing, retry after transmission error.
@@ -88,8 +90,8 @@ States: **Idle** (initial after power-up), **Checking request**, **Processing re
 | Formatting error reply | error reply sent | - | Idle |
 
 Notes from 2.4.2 text:
-- "When a request is received, the slave checks the packet before performing the action... Different errors may occur: format error in the request, invalid action, ... In case of error, a reply must be sent to the master."
-- "Once the required action has been completed, a unicast message requires that a reply must be formatted and sent."
+- The slave checks a received request before it acts on it. The errors named are a format error in the request and an invalid action, among others; for such an error "a reply must be sent to the master."
+- After the action is done, a unicast request must be answered with a formatted reply.
 - "If the slave detects an error in the received frame, no respond is returned to the master."
 - Diagnostic counters "are defined and should be managed by any slave" (see part 7).
 - 2.4.2 does not show the error reply for a broadcast. The counter diagram (6.1.2) ends with "broadcast -> no response / not broadcast -> exception response", and the counter-3 definition says broadcast errors are counted "even if an exception message is not returned in this case". So: no reply to a broadcast even on error.
@@ -106,7 +108,7 @@ Three scenarios: unicast with reply; broadcast followed by turnaround wait; unic
 
 ### Character format (2.5.1, Fig 10-11)
 - 11 bits per byte: 1 start, 8 data (LSB first), 1 parity-completion bit, 1 stop. Coding system: 8-bit binary.
-- "Even parity is required, other modes (odd parity, no parity) may also be used. In order to ensure a maximum compatibility with other products, it is recommended to support also No parity mode. The default parity mode must be even parity."
+- "Even parity is required"; odd parity and no parity may be offered as well. Supporting no parity too is recommended for compatibility with other products. The default must be even parity.
 - Without parity: **2 stop bits** (11-bit character preserved). "the use of no parity requires 2 stop bits."
 - (2.6.1 words the parity requirement differently, see part 9.)
 
@@ -117,7 +119,7 @@ Three scenarios: unicast with reply; broadcast followed by turnaround wait; unic
 - Frames are separated by a silent interval of **at least 3.5 character times** = t3.5.
 - The entire frame must be transmitted as a continuous stream of characters.
 - If a silent interval of **more than 1.5 character times** (t1.5) occurs between two characters, "the message frame is declared incomplete and should be discarded by the receiver."
-- **Fixed-value rule (remark after Fig 13):** the t1.5/t3.5 timers "must be strictly respected when the baud rate is equal or lower than 19200 Bps. For baud rates greater than 19200 Bps, fixed values for the 2 timers should be used: it is recommended to use a value of **750 us** for the inter-character time-out (t1.5) and a value of **1.750 ms** for inter-frame delay (t3.5)." Reason given: interrupt load of the timers at high baud rates.
+- **Fixed-value rule (remark after Fig 13):** the t1.5/t3.5 timers "must be strictly respected" when the baud rate is 19200 Bps or lower. Above 19200 Bps fixed values "should be used", and the recommended ones are **750 us** for the inter-character time-out (t1.5) and **1.750 ms** for the inter-frame delay (t3.5). Reason given: interrupt load of the timers at high baud rates.
 - One character is 11 bits (format above). The source gives no formula for character time; derived (not in source): char time = 11 / baud. Examples: 9600 baud t3.5 = 3.5 x 11/9600 = 4.01 ms; 19200 baud t3.5 = 2.01 ms, t1.5 = 0.86 ms.
 
 ### RTU transmission state diagram (Fig 14; garbled, reconstructed; master and slave in one diagram)
@@ -143,7 +145,7 @@ Text of the explanation:
 - "Transition from Initial State to Idle state needs t3.5 time-out expiration: that insures inter-frame delay."
 - Idle is the normal state when neither emission nor reception is active; the link is idle after no activity for at least 3.5 character times.
 - In Idle, any character detected is the start of a frame; the end of frame is identified when no more characters arrive for t3.5.
-- After end of frame: CRC checked, then the address is analysed; a frame not for the device is discarded. "In order to reduce the reception processing time the address field can be analysed as soon as it is received without waiting the end of frame. In this case the CRC will be calculated and checked only if the frame is addressed to the slave (broadcast frame included)."
+- After end of frame: CRC checked, then the address is analysed; a frame not for the device is discarded. To save processing time the address may be looked at as soon as it arrives, without waiting for the end of the frame; the CRC is then calculated and checked only for frames addressed to the slave, "broadcast frame included".
 
 ### Frame validity rules (RTU)
 1. A gap > t1.5 between two characters: frame incomplete, discard (2.5.1.1; "should"). In Fig 14 this is Reception -> Control and Waiting on t1.5 expiry; any further character sets "frame NOK", so the frame is deleted at t3.5.
@@ -183,7 +185,7 @@ Text of the explanation:
 - Devices monitor the bus continuously for ':'; after it, each device decodes characters until end-of-frame.
 
 ### Inter-character timeout (2.5.2.1)
-"Intervals of up to one second may elapse between characters within the message. Unless the user has configured a longer timeout, an interval greater than 1 second means an error has occurred. Some Wide-Area-Network application may require a timeout in the 4 to 5 second range." So the default is 1 s, user-configurable to longer. The text does not say what the receiver does beyond "an error has occurred" (implied: discard the partial frame).
+Up to one second may pass between two characters of a message. "Unless the user has configured a longer timeout, an interval greater than 1 second means an error has occurred." The text adds that some wide-area networks may need 4 to 5 seconds. So the default is 1 s, user-configurable to longer. The text does not say what the receiver does beyond "an error has occurred" (implied: discard the partial frame).
 
 ### ASCII state diagram (Fig 18; garbled, reconstructed; master and slave in one)
 States: **Idle**, **Reception**, **Waiting "End of Frame"**, **Emission**.
@@ -200,7 +202,7 @@ States: **Idle**, **Reception**, **Waiting "End of Frame"**, **Emission**.
 | Emission | sending of all characters | sending of CR | Emission |
 | Emission | emission end | sending of LF | Idle |
 
-Text: "Each reception of a ':' character means a beginning of a new message. If a message was in process of reception while receiving such a character, the current message is declared incomplete and it is discarded. A new reception buffer is then allocated." After end of frame the LRC is checked, then the address; a frame not for the device is discarded. The address field can be analysed as soon as it is received.
+Text: every ':' received starts a new message. A message that was being received at that moment "is declared incomplete and it is discarded", and reception starts again with a fresh buffer. After end of frame the LRC is checked, then the address; a frame not for the device is discarded. The address field can be analysed as soon as it is received.
 
 ### LRC (2.5.2.2, 6.2.1)
 - One byte (8-bit binary), sent as **2 ASCII characters, high-order character first, then low-order**, placed before CR LF. Example: LRC 0x61 -> '6' (0x36) then '1' (0x31) (Fig 29).

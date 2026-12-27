@@ -1,7 +1,7 @@
 {
   "name": "MinModbus",
   "version": "0.0.0",
-  "keywords": "modbus,rtu,ascii,slave,server,serial,arduino",
+  "keywords": "modbus,rtu,ascii,tcp,slave,server,serial,arduino",
   "description": "A small-footprint Modbus device (server) library for Arduino boards. Work in progress: being rewritten from 2016 code. Not usable yet.",
   "authors": [
     {

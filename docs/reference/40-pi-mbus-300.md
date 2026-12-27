@@ -1,5 +1,7 @@
 # PI-MBUS-300 Rev. J (Modicon Modbus Protocol Reference Guide, June 1996): implementer's extract
 
+These are our notes on the Modicon Modbus Protocol Reference Guide, PI-MBUS-300, published by Modicon, Inc.. It belongs to its publisher and is not included in this repository. Short passages are quoted and marked as quotations; everything else is in our own words.
+
 Source: `.work/standards/text/PI_MBUS_300.txt` (PDF-to-text, 4380 lines, read completely).
 Page citations are the guide's printed page numbers ("p.9"), with chapter or appendix name. Section 7 and 8 are the extractor's own observations and are marked as such. All other sections restate the source only.
 Hex values in the source figures are often scrambled by the conversion; where an example is reconstructed here it is marked "(reconstructed)". See section 9.
@@ -43,8 +45,8 @@ Scope reminder: this guide is serial only (ASCII/RTU) plus a mention of Modbus P
 - Timing statements (p.9), verbatim in substance:
   - A message starts with "a silent interval of at least 3.5 character times", "most easily implemented as a multiple of character times at the baud rate that is being used".
   - A message ends with "a similar interval of at least 3.5 character times". "A new message can begin after this interval."
-  - "The entire message frame must be transmitted as a continuous stream. If a silent interval of more than 1.5 character times occurs before completion of the frame, the receiving device flushes the incomplete message and assumes that the next byte will be the address field of a new message."
-  - "If a new message begins earlier than 3.5 character times following a previous message, the receiving device will consider it a continuation of the previous message. This will set an error, as the value in the final CRC field will not be valid for the combined messages."
+  - The frame must be sent as one continuous stream. After a silence of more than 1.5 character times inside a frame, the receiver drops what it has and takes the next byte as the address of a new message.
+  - A message that starts less than 3.5 character times after the one before is taken as its continuation. The result is an error, because the CRC at the end does not fit the two messages together.
 - Devices monitor the bus continuously, including during silent intervals, and decode the address field when it arrives (p.9).
 - The guide gives no special fixed-time rule for high baud rates; it only says "multiple of character times". A "character time" is not numerically defined beyond the bit format (in the formats listed: RTU is 11 bits per character either way, 1+8+1+1 or 1+8+2; ASCII is 10 bits, 1+7+1+1 or 1+7+2; this is my arithmetic from the listed formats).
 
@@ -237,7 +239,7 @@ No general maximum frame length is stated except 256 bytes in connection with FC
 ### 4.1 General (p.74)
 - Request: address; 08; sub-function Hi, Lo (2 bytes); data Hi, Lo (2 bytes). The slave echoes function and sub-function in a normal response (p.74). Broadcast not supported.
 - Normally 2-byte data field. Exception: sub-function 21 (Modbus Plus statistics) returns 108 bytes (p.86).
-- "In general, issuing a diagnostic function to a slave device does not affect the running of the user program in the slave. User logic, like discretes and registers, is not accessed by the diagnostics. Certain functions can optionally reset error counters in the slave" (p.74).
+- A diagnostic function normally does not disturb the user program running in the slave, and it does not touch user logic such as discretes and registers. Some functions can reset the error counters in the slave (p.74).
 - Support table (p.76): sub-function support per controller. The text conversion is badly scrambled (rows shifted); sub-function names appear on rows that do not match their numbers (e.g. "02 Restart Comm Option", "04 Return Diagnostic Register", "10 Change ASCII Input Delimiter" in the table body, contradicting the detail sections that use 01, 02, 03). Use the detail sections (below) for numbering; use p.76 only qualitatively. Notes: "(1) Clears Counters only".
 
 ### 4.2 Sub-function list (decimal, with hex; detail sections pp.77-86)
@@ -273,12 +275,12 @@ Sub-functions 05-09 and 22 and up appear as "Reserved" in the (garbled) table (p
 - Slave No Response Count (15/0F): "messages addressed to the slave for which it returned no response (neither a normal response nor an exception response)" (p.83). Includes the broadcast case in practice, since broadcast gets no response, but the guide does not say it explicitly.
 - Slave NAK Count (16/10): messages addressed to the slave for which it returned a NAK (exception 07) response (p.83).
 - Slave Busy Count (17/11): messages addressed to the slave for which it returned a Slave Device Busy (exception 06) response (p.84). Exception 05 is not mentioned in any counter definition.
-- Bus Character Overrun Count (18/12): messages addressed to the slave "that it could not handle due to a character overrun condition". "A character overrun is caused by data characters arriving at the port faster than they can be stored, or by the loss of a character due to a hardware malfunction" (p.84).
+- Bus Character Overrun Count (18/12): messages addressed to the slave that it could not handle because of a character overrun. An overrun happens when characters arrive faster than the port can store them, or when a hardware fault loses a character (p.84).
 - Counters are 16-bit as returned in the 2-byte data field; the guide does not state wrap or saturation behaviour.
 
 ### 4.4 Listen Only Mode and Restart Communications Option (pp.77, 81)
-- Force Listen Only Mode (04): "Forces the addressed slave to its Listen Only Mode ... isolates it from the other devices ... No response is returned." When in this mode, "all active communication controls are turned off. The Ready watchdog timer is allowed to expire, locking the controls off. While in this mode, any Modbus messages addressed to the slave or broadcast are monitored, but no actions will be taken and no responses will be sent." "The only function that will be processed after the mode is entered will be the Restart Communications Option function (function code 8, subfunction 1)" (p.81). Used generally "to remove a malfunctioning slave device from the communications system" (p.74).
-- Restart Communications Option (01): "The slave's peripheral port is to be initialized and restarted, and all of its communications event counters are to be cleared. If the port is currently in Listen Only Mode, no response is returned. This function is the only one that brings the port out of Listen Only Mode. If the port is not currently in Listen Only Mode, a normal response is returned. This occurs before the restart is executed." On receipt the slave "attempts a restart and executes its power-up confidence tests. Successful completion of the tests will bring the port online." Data FF 00 also clears the Communications Event Log; 00 00 leaves the log as it was (p.77).
+- Force Listen Only Mode (04): puts the addressed slave into Listen Only Mode, which cuts it off from the other devices; "No response is returned." In this mode its communication controls are off and the Ready watchdog is left to expire. Messages addressed to it and broadcasts are still watched, but nothing is done and nothing is answered. The only function still processed is Restart Communications Option (function code 8, subfunction 1) (p.81). The general use is to take a faulty slave off the network (p.74).
+- Restart Communications Option (01): the slave initialises and restarts its port and clears all its communication event counters. It is the only function that takes a port out of Listen Only Mode; a port in that mode sends no response, any other port sends a normal response before it restarts. The slave runs its power-up tests, and the port comes online when they pass. Data FF 00 also clears the Communications Event Log; 00 00 leaves the log as it was (p.77).
 - Restart also sets "Continue on Error" or "Stop on Error" mode (p.43; mentioned only there): with Continue on Error the restart event byte (0x00) is appended to the existing log; with Stop on Error the byte is added and "the rest of the log is cleared to zeros." How the mode is chosen by the query is not described in the text (FF00 vs 0000 is described only as log clear/keep). Flagged as ambiguous (section 9).
 - Event log records entry into Listen Only (byte 0x04) and restart (byte 0x00) (see 4.6).
 
@@ -291,8 +293,8 @@ Sub-functions 05-09 and 22 and up appear as "Reserved" in the (garbled) table (p
 
 ### 4.6 FC12 (0C) Fetch Comm Event Log (pp.40-43)
 - Request: address; 0C (no data). Response: address; 0C; byte count; status word (2); event count (2); message count (2); event bytes (0-64 bytes). Byte count = total length of those four fields (6 + number of event bytes). Example: byte count 0C = 6 + 2 event bytes, status 0000, event count 0001, message count 0108 (reconstructed from Fig.27; the text prose says event count 264 (01 08) and message count 289 (01 21), which is inconsistent with the figure values as garbled; do not use the example numbers).
-- Status word and event count are identical to FC11. Message counter "contains the quantity of messages processed by the slave since its last restart, clear counters operation, or power-up. This count is identical to that returned by the Diagnostic function (code 08), subfunction Return Bus Message Count (code 11, 0B hex)" (p.40).
-- Event bytes: "0-64 bytes, with each byte corresponding to the status of one Modbus send or receive operation for the slave. The events are entered ... in chronological order. Byte 0 is the most recent event. Each new byte flushes the oldest byte" (p.40). App. B: response is 70 data bytes max (6 + 64) for 184/384, 584, 984.
+- Status word and event count are identical to FC11. The message counter is the number of messages the slave has processed since its last restart, clear-counters operation or power-up; it is the same count that Diagnostics (code 08) subfunction Return Bus Message Count (code 11, 0B hex) returns (p.40).
+- Event bytes: 0 to 64 bytes, one per send or receive operation of the slave, in order of time with byte 0 the newest; a new byte pushes out the oldest (p.40). App. B: response is 70 data bytes max (6 + 64) for 184/384, 584, 984.
 - Event byte types, classified by bit 7 and bit 6 (pp.42-43):
   - Slave Modbus Receive Event: bit 7 = 1. Stored when a query is received, before processing. Bits: 0 not used; 1 Communications Error; 2, 3 not used; 4 Character Overrun; 5 Currently in Listen Only Mode; 6 Broadcast Received; 7 = 1.
   - Slave Modbus Send Event: bit 7 = 0, bit 6 = 1. Stored when the slave finishes processing a query, whether it returned a normal response, an exception response, or no response. Bits: 0 Read Exception Sent (exception codes 1-3); 1 Slave Abort Exception Sent (code 4); 2 Slave Busy Exception Sent (codes 5-6); 3 Slave Program NAK Exception Sent (code 7); 4 Write Timeout Error Occurred; 5 Currently in Listen Only Mode; 6 = 1; 7 = 0.
@@ -308,16 +310,16 @@ Sub-functions 05-09 and 22 and up appear as "Reserved" in the (garbled) table (p
 - "For example, if the slave is a 984-385 with 512 coils, this code would be returned" (p.95).
 - Exception codes (p.96-97; the table is scrambled by conversion, meanings paired below from order and wording):
 
-| Code | Name | Meaning (as given) |
+| Code | Name | Meaning (in our words) |
 |---|---|---|
-| 01 | ILLEGAL FUNCTION | "The function code received in the query is not an allowable action for the slave. If a Poll Program Complete command was issued, this code indicates that no program function preceded it." |
-| 02 | ILLEGAL DATA ADDRESS | "The data address received in the query is not an allowable address for the slave." |
-| 03 | ILLEGAL DATA VALUE | "A value contained in the query data field is not an allowable value for the slave." |
-| 04 | SLAVE DEVICE FAILURE | "An unrecoverable error occurred while the slave was attempting to perform the requested action." |
-| 05 | ACKNOWLEDGE | "The slave has accepted the request and is processing it, but a long duration of time will be required to do so. This response is returned to prevent a timeout error from occurring in the master. The master can next issue a Poll Program Complete message to determine if processing is completed." |
-| 06 | SLAVE DEVICE BUSY | "The slave is engaged in processing a long-duration program command. The master should retransmit the message later when the slave is free." |
-| 07 | NEGATIVE ACKNOWLEDGE | "The slave cannot perform the program function received in the query. This code is returned for an unsuccessful programming request using function code 13 or 14 decimal. The master should request diagnostic or error information from the slave." |
-| 08 | MEMORY PARITY ERROR | "The slave attempted to read extended memory, but detected a parity error in the memory. The master can retry the request, but service may be required on the slave device." |
+| 01 | ILLEGAL FUNCTION | The slave does not allow this function code. Also returned to a Poll Program Complete that no program function came before. |
+| 02 | ILLEGAL DATA ADDRESS | The slave does not allow the data address in the query. |
+| 03 | ILLEGAL DATA VALUE | The slave does not allow a value in the data field of the query. |
+| 04 | SLAVE DEVICE FAILURE | The slave failed while carrying out the action and cannot recover. |
+| 05 | ACKNOWLEDGE | The request is accepted but will take long; the answer keeps the master from timing out. The master asks later with Poll Program Complete whether the work is finished. |
+| 06 | SLAVE DEVICE BUSY | The slave is busy with a long program command; the master sends the message again later. |
+| 07 | NEGATIVE ACKNOWLEDGE | The slave cannot do the program function asked for. Returned for a failed programming request with function code 13 or 14; the master then asks the slave for diagnostic or error information. |
+| 08 | MEMORY PARITY ERROR | The slave found a parity error while reading extended memory. The master may try again; the device may need service. |
 
 The prose-to-code mapping for 01-06 relies on the order of the printed prose blocks matching the order of the name column; the name/prose columns were separated by the conversion (see section 9). The mapping is the natural reading and matches how 05/06 are explained in the program/poll description.
 

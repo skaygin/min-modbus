@@ -9,9 +9,10 @@ old code as it was, and `legacy/` keeps it in the tree until the new code replac
 
 ## The idea
 
-The firmware describes its registers once, as a table in flash: an address range is backed by
-constants in ROM, a variable in RAM, bytes in EEPROM or a function. The library walks the table
-to answer requests, instead of the sketch writing its own address `switch`.
+The firmware describes its registers once, as tables in flash, one for each Modbus table it has
+(coils, discrete inputs, input registers, holding registers). In a table, an address range is
+backed by constants in ROM, a variable in RAM, bytes in EEPROM or a function. The library walks
+the tables to answer requests, instead of the sketch writing its own address `switch`.
 
 Planned, not built yet:
 

@@ -15,11 +15,10 @@ per-document files:
 | [60-diff-application-protocol.md](60-diff-application-protocol.md) | V1.1a → **V1.1b3** (2012) changes | Sonnet agent |
 | [61-diff-serial-and-tcp.md](61-diff-serial-and-tcp.md) | Serial V1.0 → **V1.02** (2006); TCP V1.0a → **V1.0b** (2006) changes | Sonnet agent |
 | [70-tcp-security.md](70-tcp-security.md) | MODBUS/TCP Security (mbaps), MB-TCP-Security-v36 (2021) | Sonnet agent |
-| [71-semi-e54-9.md](71-semi-e54-9.md) | SEMI E54.9-0303, Modbus/TCP profile for semiconductor sensor/actuator networks | Haiku agent |
 
 **The standards themselves are not in this repository.** They are copyrighted by their publishers.
-The Modbus specifications are free to download from modbus.org; PI-MBUS-300, the secondary sources
-and SEMI E54 come from their own publishers. Paths under `.work/` below and in the other files are
+The Modbus specifications are free to download from modbus.org; PI-MBUS-300 and the secondary
+sources come from their own publishers. Paths under `.work/` below and in the other files are
 the maintainer's local, git-ignored working copies, named only to record where the text came from.
 The PDFs were converted to text with `pdftotext -layout` and `antiword`. Many tables and all state
 diagrams came out scrambled; the agents rebuilt them and said where. See section 11 for what was
@@ -318,10 +317,6 @@ optional (proposal).
   (ESP32 `WiFiClientSecure` / mbedTLS), and offers an optional, build-flag-gated
   `authorize(role, fc, address, quantity)` hook. TLS isn't realistic on Uno/Mega (general
   knowledge; the spec gives no resource figures); there a TLS-terminating gateway is the route.
-
-**SEMI E54.9** [71]: a semiconductor-equipment object profile on Modbus/TCP. It is based on
-PI-MBUS-300 Rev E and Open Modbus/TCP 1999 and adds no protocol. Not relevant to the core; at most a
-later example.
 
 ## 11. What was verified and what was not
 

@@ -1,5 +1,7 @@
 # Secondary Modbus sources: practical notes for MinModbus
 
+These are our notes on three documents: "Modbus for Field Technicians", published by Chipkin Automation Systems; the Modicon "Modbus Protocol" guide; and the Object Messaging Specification for Modbus/TCP, published by Modbus-IDA. They belong to their publishers and are not included in this repository. Short passages are quoted and marked as quotations; everything else is in our own words.
+
 Scope: three secondary documents from `.work/standards/text/`. The normative specs are covered by other reference files. Every fact below comes from the texts. Where I could not confirm something from the text, I say so. Nothing is filled in from memory.
 
 Citation keys:
