@@ -29,7 +29,7 @@ examples, `legacy/`, `extras/`, the tests, and exact flash and RAM numbers.
   says how much.
 - **MINOR**: new things that an existing sketch does not have to use. An unchanged sketch still
   builds and behaves the same, and does not grow unless the changelog says so and why.
-- **MAJOR**: anything that can break an existing sketch or a master talking to it: a renamed or
+- **MAJOR**: anything that can break an existing sketch or a client talking to it: a renamed or
   removed name, a changed parameter order, a changed default of a build flag, a platform or core
   no longer supported, a size increase that every sketch pays.
 - A name is removed only in a MAJOR version, and only after it was marked deprecated in an

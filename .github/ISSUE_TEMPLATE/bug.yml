@@ -42,8 +42,8 @@ body:
   - type: textarea
     id: exchange
     attributes:
-      label: The master, the request and answer frames, and what you expected
-      description: The master you use (for example mbpoll, pymodbus, a PLC) and the frames in hex, if you can capture them.
+      label: The client, the request and answer frames, and what you expected
+      description: The client you use (for example mbpoll, pymodbus, a PLC) and the frames in hex, if you can capture them.
     validations:
       required: true
   - type: textarea

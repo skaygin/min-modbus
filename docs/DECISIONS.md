@@ -27,3 +27,177 @@ before it is merged. The reasons are in [CONTRIBUTING.md](../CONTRIBUTING.md).
 The old slave is kept as the first commits of the repository and in `legacy/` until the new code
 replaces it. The history was rewritten once, before the first release, to hold only that code
 and a short README.
+
+## The Modbus reference is in git; the standards are not
+
+The reference distilled from the Modbus specifications is kept in `docs/reference/` and is the
+source for protocol facts in design and code. The specification documents themselves are not
+added to the repository.
+
+## The first version is a server only
+
+The first version answers requests; it does not send them. A client needs timeouts, retries and a
+request queue, which makes it a different library in practice, and the register map in flash,
+which is what this library adds, is a server feature. A client and a gateway are not ruled out
+for later. Until one is planned, the server is not shaped for them where that would cost flash or
+RAM on an AVR server build.
+
+## Own protocol core
+
+The library is not built on nanoMODBUS or another stack. nanoMODBUS, the only credible base, has
+no ASCII, and its transport is a blocking read with a timeout, which fits badly with a `loop()`
+that polls several endpoints. What it would save (the checksums and the parsing of a few function
+codes) is the small part, and a wrapper adds a layer, against the size priority. This is a
+judgement and not a measurement; nanoMODBUS is to be included in the footprint comparison.
+
+## No code shared with MinShell
+
+Neither library includes or needs the other, so neither costs the other anything. An example in
+which shell commands and Modbus registers reach the same variables is possible later.
+
+## Platforms: AVR and ESP32
+
+Uno and Mega class AVR boards, and ESP32, the same as MinShell. AVR is where the footprint is
+measured.
+
+## Transport order: ASCII, then RTU, then TCP
+
+ASCII is built first. Its frame starts with `:` and ends with CR LF, so finding the frame needs no
+measurement of silence on the line, and it can be tested on a desktop. RTU follows: its frame ends
+on 3.5 character times of silence, which a polled `Stream` sees only as well as the loop allows,
+so it needs a board early. TCP will be done and is not urgent. Each transport is a separate
+endpoint type that costs nothing when it is not used.
+
+## Secure TCP is out of scope
+
+The library does not implement TLS. A TCP endpoint takes any `Client`, so a sketch can pass one
+that is already a TLS client. The authorization by role that MODBUS/TCP Security describes is not
+built.
+
+## Terms: server and client
+
+The API and the documents say server and client, as the current Modbus documents do. Checked in
+their text: the Application Protocol V1.1b3 (2012), the TCP implementation guide V1.0b (2006) and
+MODBUS/TCP Security (2021) use client and server. The serial line specification V1.02 (2006),
+still the current edition, calls the bus nodes master and slave, and states the relation: "On
+MODBUS serial line the client role is provided by the Master of the serial bus and the Slaves
+nodes act as servers." Master and slave are used only where that specification's own terms are
+meant, and once in the README as the names people search for.
+
+## Broadcast: function codes 05, 06, 15 and 16
+
+A request to serial address 0 is carried out and never answered. It is accepted for function
+codes 05, 06, 15 and 16 only; any other broadcast is dropped without an answer. The serial line
+specification says only that broadcasts "are necessarily writing commands"; PI-MBUS-300 allows
+broadcast for exactly these four and says "not supported" for the others, including 22 and 23.
+Checked in the text of both.
+
+## Tested against a client that is not our own code
+
+Besides its own tests, the library is driven by an independent Modbus client written in Python,
+on the desktop build and on boards. Tests that use only our own framing prove the library against
+its own idea of the protocol. The Python library is chosen when the tests are set up.
+
+## Open source, once the repository is ready to show
+
+The library will be open source. The repository stays private until it has been checked for
+sensitive data and enough is decided and written down for it to stand up to a reader. MinShell
+has been released, so its release no longer holds this one back.
+
+## Function codes of the first version
+
+The first version builds the eight data-access functions: 01, 02, 03, 04, 05, 06, 15 and 16. A
+sketch that does not use one of them does not pay for it. 43/14, Read Device Identification, is
+an optional part: its objects are strings, which fit a table in flash, and the three mandatory
+ones are VendorName, ProductCode and MajorMinorRevision. 22 and 23 are not built in the first
+version; they can be added later from the same read and write steps. A request with a function
+code that is not built is answered with exception 01.
+
+## Serial diagnostics: a later, optional module
+
+Function codes 07, 08, 11, 12 and 17 are not in the first version. The serial line specification
+says the diagnostic counters "should be managed by any slave", so leaving them out is a
+deviation from a recommendation and not from a requirement. They need RAM in every serial
+endpoint: eight 16-bit counters, and for 11 and 12 an event counter and an event log of up to 64
+bytes. When they are built they are a separate module that costs nothing unless it is included,
+and its RAM use is measured then. The core is not shaped for it where that would cost flash or
+RAM.
+
+## RTU: the frame ends on t3.5; t1.5 is not checked
+
+An RTU frame ends when the line has been silent for 3.5 character times, measured between polls
+with an adjustable timeout. The gap between two characters inside a frame is not checked. The
+serial line specification says that after more than 1.5 character times of silence the frame
+"is declared incomplete and should be discarded by the receiver". A polled `Stream` cannot see
+that gap: the receive buffer of the core hides when each byte arrived, so the library knows only
+when it read the byte. A check made on poll times would cost flash and RAM and would discard good
+frames when `loop()` is slow or an adapter delivers bytes in bursts. A frame damaged in this way
+is rejected by its CRC. This is a deviation from the specification and is documented as one.
+
+## ASCII: no timeout between characters
+
+The serial line specification says of ASCII frames: "Unless the user has configured a longer
+timeout, an interval greater than 1 second means an error has occurred." The library does not
+measure that interval. A `:` always starts a new frame, so a frame that was never finished is
+dropped when the next one begins, and nothing is answered to it either way. Leaving the timer out
+saves a timestamp in every ASCII endpoint and the code that compares it. This is a deviation from
+the specification and is documented as one.
+
+## Frame buffer: 256 bytes by default, smaller by build flag
+
+Each endpoint has one frame buffer, and its default size is 256 bytes on every platform, the
+largest serial frame the standard allows. With the default, every request that the standard
+allows fits. The size is a `MODBUS_*` build flag, as the buffer sizes are in MinShell, so a
+sketch that is short of RAM sets it lower; a request that does not fit the buffer is then
+refused. For small boards the recommended size is one that holds a request writing 32 registers,
+which is what the 2016 code had (73 bytes). The recommendation is written next to the flag in
+the source and in the documents. The size of a TCP frame, 260 bytes, is settled with TCP.
+
+## The first release has all three transports
+
+The first release waits until ASCII, RTU and TCP all work. The order in which they are built
+does not change.
+
+## The register map keeps the four Modbus tables apart
+
+Coils, discrete inputs, input registers and holding registers are four separate address spaces
+in the map, as in the data model of the Application Protocol. Coil 10 and holding register 10
+are different items, and the function code of a request selects the table. This is what client
+software expects. The standard also allows a device to lay the tables over each other in one
+address space; the library does not do that by itself.
+
+Each of the four tables has its own definition in the sketch: four lists, and not one list in
+which every entry names its table. A sketch defines only the tables it has. The 2016 code had
+one address space, in which 03 and 04 read the same registers, so this is a new design and not
+one carried over. What an entry looks like, and what the four definitions cost in flash, is
+part of the table design and is measured there.
+
+## A write is checked as a whole before anything is written
+
+A request that writes several items (15, 16) is first walked through without writing: every
+address must exist in its table and be writable. If one is not, the request is answered with an
+exception and nothing has been changed. Only then are the values written.
+
+The check does not call the functions behind function entries, because calling a write function
+is the write. So a function entry cannot refuse a value during the check. If it refuses during
+the write, the items before it are already written, and the request is answered with an
+exception. This is the one case in which a refused request leaves a change behind, and it is
+documented.
+
+## TCP: every unit identifier is answered
+
+A TCP endpoint does not look at the unit identifier of a request and copies it into the answer.
+The TCP implementation guide says that for a server addressed by its IP address "the MODBUS Unit
+Identifier is useless. The value 0xFF has to be used", and that 0 "is also accepted". A TCP
+endpoint therefore has no address of its own, and there is no code that compares one. Checked in
+the text of the guide (V1.0b).
+
+## The test client is pymodbus, at a fixed version
+
+The independent Python client is pymodbus. Of the libraries looked at it is the only maintained
+one with ASCII, RTU and TCP clients, and it can run ASCII and RTU framing over a TCP socket,
+which lets the desktop build be tested without a serial port. Its interface changes between
+minor releases, so the tests name one exact version. It has no way to send a damaged frame, so
+the tests that need one (a wrong checksum, a frame cut short, the silence after a broadcast)
+write the bytes themselves and compare the bytes that come back. This was taken from the
+documentation and source of pymodbus 3.17.0; it has not been run yet.

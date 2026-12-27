@@ -1,8 +1,9 @@
 # MinModbus
 
-A Modbus device (server) library for Arduino boards that is meant to stay small.
+A Modbus server library for Arduino boards that is meant to stay small. On a serial line, a
+server is the device that the serial specification calls a slave.
 
-**Status: work in progress, not usable yet.** The library is being rewritten from a 2016 slave
+**Status: work in progress, not usable yet.** The library is being rewritten from 2016 code
 that ran in a product. Nothing is released. The first four commits of this repository hold that
 old code as it was, and `legacy/` keeps it in the tree until the new code replaces it.
 
@@ -12,11 +13,11 @@ The firmware describes its registers once, as a table in flash: an address range
 constants in ROM, a variable in RAM, bytes in EEPROM or a function. The library walks the table
 to answer requests, instead of the sketch writing its own address `switch`.
 
-Planned, not decided or built:
+Planned, not built yet:
 
-- RTU and ASCII over any `Stream`; TCP over any `Client`.
+- ASCII first, then RTU, over any `Stream`; TCP over any `Client` later.
 - No heap; sizes chosen at build time; every part removable by not using it.
-- AVR first, then ESP32.
+- AVR and ESP32.
 - Measured flash and RAM figures, so that "small" is shown and not claimed.
 
 ## Contributing
